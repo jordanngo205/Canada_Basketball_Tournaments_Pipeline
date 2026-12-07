@@ -511,6 +511,8 @@ BANNERS = {
     "americup-2021", "olympics-tokyo-2020", "wc-qualifying-osaka-2022",
     "world-cup-2022", "americup-2023", "olympic-qualifying-sopron-2024",
     "olympics-paris-2024",
+    # Analysis pages.
+    "what-wins",
     # Campaign comparison pages share the set: FIBA's WCQT artwork.
     "wc-qualifying-2026",
 }
@@ -581,10 +583,12 @@ ANALYSES = [
 
 def _analysis_card(a: dict) -> str:
     """A hub card for an analysis page, in tournament-card markup."""
+    art = (f'<img src="./assets/banners/{a["slug"]}.webp" alt="{a["title"]}" loading="lazy">'
+           if a["slug"] in BANNERS else '<div class="banner-fallback">📈</div>')
     return f'''
       <a class="card" href="./{a["slug"]}/">
         <div class="banner">
-          <div class="banner-fallback">📈</div>
+          {art}
           <span class="badge">Analysis</span>
         </div>
         <div class="body">
