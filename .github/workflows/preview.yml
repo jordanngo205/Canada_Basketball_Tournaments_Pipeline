@@ -93,6 +93,19 @@ jobs:
                or possessions not between 50 and 110
             order by competition, game_id" || true
 
+      - name: Keep the raw scrape when the build fails
+        # The warehouse dies with the job. A dump of what was scraped lets a
+        # failing test be reproduced locally without scraping FIBA again.
+        if: failure()
+        run: docker run --rm --network host postgres:16 pg_dump "$WAREHOUSE_DSN" --schema=raw --no-owner | gzip > raw-scrape.sql.gz || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: raw-scrape
+          path: raw-scrape.sql.gz
+          retention-days: 3
+
       - name: Push to preview/pr-${{ github.event.pull_request.number }}
         run: |
           cd preview-site
