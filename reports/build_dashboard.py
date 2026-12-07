@@ -319,6 +319,14 @@ def build(competition: str, conn_str: str | None = None) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     a, b = html.index(START), html.index(END) + len(END)
     out = html[:a] + block + html[b:]
+    # Each page gets its own tab title, so tabs and bookmarks can be told
+    # apart: the hub's display name where there is one, else the competition
+    # with its year.
+    label = HUB_LABELS.get(slugify(competition), (None,))[0] or \
+        f"{competition} {meta['start'][:4]}".strip()
+    label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    out = out.replace("<title>FIBA WBB Tournament Dashboard</title>",
+                      f"<title>{label} · Canada Basketball</title>", 1)
     log.info("%s: %d games, %d team-games, %d player-games, %d zones",
              competition, len(gd), len(adv), len(players), len(zones))
     return out
