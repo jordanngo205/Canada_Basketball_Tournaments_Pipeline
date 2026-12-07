@@ -68,6 +68,7 @@ TEAM_COLORS = {
     "SLO": "#005DA4", "SRB": "#C6363C", "SSD": "#0F47AF", "SVK": "#0B4EA2",
     "SWE": "#006AA7", "TUR": "#E30A17", "URU": "#7BAFD4", "USA": "#0A3161",
     "VEN": "#FCD116", "ANG": "#CE1126", "NGR": "#008751", "ESA": "#0F47AF",
+    "ISR": "#0038B8", "POR": "#006600",
 }
 
 

@@ -150,7 +150,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
       <p class="sub">Each factor's share of the score margin it explains, with the NBA weights Dean Oliver published for comparison.</p>
       <div class="seg" role="group" aria-label="Which games">
         <button id="sAll" aria-pressed="false">All senior games</button>
-        <button id="sComp" aria-pressed="true">Within 15 points</button>
+        <button id="sComp" aria-pressed="true">Close games (15 pts or fewer)</button>
       </div>
       <div id="frows" style="margin-top:12px"></div>
       <p class="note"><span style="display:inline-block;width:2px;height:12px;background:currentColor;vertical-align:-1px;margin-right:6px"></span>Oliver's NBA weight · <span id="ppe"></span></p>
@@ -189,7 +189,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <h2>Canada vs the top four</h2>
-    <p class="sub">All five losses came with Canada shooting worse. Bars show Canada's edge in each factor; right of centre is good.</p>
+    <p class="sub">"Top four" means the opponent finished in the top four of that tournament: Argentina, Brazil and the USA at the 2025 AmeriCup; Mexico and New Zealand at the Olympic Pre-Qualifier; Türkiye, Hungary, Japan and Australia at World Cup Qualifying in Istanbul. All five losses came with Canada shooting worse. Bars show Canada's edge in each factor; right of centre is good.</p>
     <div class="games" id="games"></div>
   </div>
 </section>
@@ -197,11 +197,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <h2>Does "defend, rebound, share" hold up?</h2>
-    <p class="sub">The rule: hold the opponent under their own FG% average, win the rebounding battle, and have more assists than turnovers. Hit 2 of 3 and win 75%. Tested on the same games.</p>
-    <div class="seg" role="group" aria-label="Which games" style="margin-bottom:14px">
-      <button data-d="sen" aria-pressed="true">Senior</button>
-      <button data-d="all" aria-pressed="false">All levels</button>
-    </div>
+    <p class="sub">The rule: hold the opponent under their own FG% average, win the rebounding battle, and have more assists than turnovers. Hit 2 of 3 and win 75%. Tested on the same 107 senior games.</p>
     <div class="drs">
       <div>
         <div class="cols" id="cols" role="img" aria-label="Win rate by number of keys hit"></div>
@@ -345,14 +341,13 @@ const LEV=[
  {h:'Offensive rebounding',r:[['Putback points',.52],['Fast-break points',.33],['Blocks',.19]]}];
 $('levers').innerHTML=LEV.map(l=>`<div class="lever"><h3>${esc(l.h)}</h3>${l.r.map(([n,v])=>`<div class="lrow"><div>${esc(n)}<div class="lb"><i class="${v<0?'n':''}" style="width:${Math.abs(v)*100}%"></i></div></div><b>${v>0?'+':'−'}${Math.abs(v).toFixed(2)}</b></div>`).join('')}</div>`).join('');
 /* DRS */
-const DRS={sen:{w:[0,24.2,68.7,93.8],n:[33,66,67,48],tot:'91–24 (79%) with 2 or more',p:[['Rebound + Share',92.9,28],['Defend + Share',54.5,22],['Defend + Rebound',47.1,17]]},
- all:{w:[4.0,26.8,74.8,96.2],n:[101,164,147,104],tot:'210–41 (84%) with 2 or more',p:[['Rebound + Share',91.1,56],['Defend + Rebound',71.9,57],['Defend + Share',52.9,34]]}};
+const DRS={sen:{w:[0,24.2,68.7,93.8],n:[33,66,67,48],tot:'91–24 (79%) with 2 or more',p:[['Rebound + Share',92.9,28],['Defend + Share',54.5,22],['Defend + Rebound',47.1,17]]}
+};
 function drawDRS(k){const D=DRS[k];
  $('cols').innerHTML=D.w.map((w,i)=>`<div class="col${i>=2?' hot':''}"><b>${w.toFixed(0)}%</b><i style="height:${Math.max(w,1.5)*1.7}px"></i></div>`).join('');
  $('ax').innerHTML=D.w.map((w,i)=>`<div><strong>${i} of 3</strong>${D.n[i]} team-games</div>`).join('');
  $('pairs').innerHTML=D.p.map(([n,w,c])=>`<div class="pair"><b>${w.toFixed(0)}%</b><span>${esc(n)} only · ${c} team-games</span></div>`).join('');
- document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===k));}
-document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>drawDRS(b.dataset.d));
+}
 drawDRS('sen');
 }
 </script>
