@@ -13,8 +13,9 @@
    COLOUR white / near-black ground, Canada red leads, slate supports, gold marks targets
    TYPE Barlow Condensed (scoreboard numerals) + Inter
    LAYOUT red band with finding + four figures; then factor bars beside the simulator; scatter; game log; levers */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f5f7,#1b1e23);--line:light-dark(#e2e5ea,#2b3038);--ink:light-dark(#111418,#f2f4f7);--soft:light-dark(#56606c,#a9b2bf);--red:light-dark(#D80621,#ff4b55);--redbg:light-dark(#fde8ea,#3a1418);--gold:light-dark(#9a6f00,#e3b93a);--dot:light-dark(#b9c0ca,#4a525e);--win:light-dark(#111418,#f2f4f7)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Light only, like the rest of the site: the tournament dashboards and the
+   hub never switch to dark, so this page shouldn't either. */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f5f7,#1b1e23);--line:light-dark(#e2e5ea,#2b3038);--ink:light-dark(#111418,#f2f4f7);--soft:light-dark(#56606c,#a9b2bf);--red:light-dark(#D80621,#ff4b55);--redbg:light-dark(#fde8ea,#3a1418);--gold:light-dark(#9a6f00,#e3b93a);--dot:light-dark(#b9c0ca,#4a525e);--win:light-dark(#111418,#f2f4f7)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
