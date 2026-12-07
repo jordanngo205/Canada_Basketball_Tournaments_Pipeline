@@ -138,6 +138,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(max-width:860px){.cmp{grid-template-columns:1fr}}
 .cgrp{padding:8px 0;border-bottom:1px solid var(--line)}.cgrp:last-child{border-bottom:0}
 .cname{font-weight:700;margin-bottom:4px}
+.cname small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
 .cbar{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:3px 0;font-size:13px;color:var(--soft)}
 .cbar b{font:800 20px "Barlow Condensed",sans-serif;color:var(--ink);text-align:right}
 .ctrack{position:relative;height:16px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
@@ -178,8 +179,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <p class="sub">Rosters turn over after each Olympics, so the two cycles were analysed separately first. What wins did not change: the four factors carry the same weight in both, so the rest of the page can pool them. What changed is Canada.</p>
     <div class="cmp">
       <div class="panel">
-        <h3 class="h3">Each factor's share, by cycle</h3>
-        <p class="sub" style="margin-bottom:10px">Close games (15 points or fewer). Bars are the estimate; the thin line is its 90% range. Overlapping ranges mean no real difference.</p>
+        <h3 class="h3">Share of the result explained, by cycle</h3>
+        <p class="sub" style="margin-bottom:10px">How much of the score margin in close games (15 points or fewer) each factor accounts for. A higher share means that battle decides more of the result, not that teams have more of that stat. Bars are the estimate; the thin line is its 90% range. Overlapping ranges mean no real difference.</p>
         <div id="cmpBars"></div>
         <div class="legend" style="margin-top:6px"><span><i style="background:var(--slate)"></i>2021–24</span><span><i style="background:var(--red)"></i>2025–26</span></div>
       </div>
@@ -192,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <div class="wrap grid2">
     <div>
       <h2>What decides the result</h2>
-      <p class="sub">Each factor's share of the score margin it explains, with the NBA weights Dean Oliver published for comparison. <span class="cyname"></span></p>
+      <p class="sub">Share of the result explained: how much of the score margin each factor accounts for. Higher means that battle matters more, not more of that stat. Dean Oliver's published NBA weights are marked for comparison. <span class="cyname"></span></p>
       <div class="seg" role="group" aria-label="Which games">
         <button id="sAll" aria-pressed="false">All senior games</button>
         <button id="sComp" aria-pressed="true">Close games (15 pts or fewer)</button>
@@ -273,7 +274,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <p class="sub">Every number on this page comes from one of these, recomputed for whichever cycle is selected. Edges are always team minus opponent, per game.</p>
     <div class="levers methods">
       <div class="lever"><h3>Factor importance</h3><p>Linear regression of score margin on the four factor edges. It gives the points of margin each 1-point edge is worth and how much of the result the four factors explain (<span class="m-r2"></span> of senior margins).</p></div>
-      <div class="lever"><h3>Each factor's share</h3><p>Shapley decomposition of that regression's explained variance, which splits credit fairly when the factors overlap. The 90% ranges come from re-running it on 400 resamples of the games.</p></div>
+      <div class="lever"><h3>Share of the result explained</h3><p>Shapley decomposition of that regression's explained variance, which splits credit fairly when the factors overlap. The 90% ranges come from re-running it on 400 resamples of the games.</p></div>
       <div class="lever"><h3>Picking winners</h3><p>Logistic regression on the same edges, trained with one tournament held out at a time, so accuracy is always measured on games the model never saw (<span class="m-acc"></span> of senior games).</p></div>
       <div class="lever"><h3>Win chance and the simulator</h3><p>Expected margin from the factor edges, turned into a win chance with a normal curve: win chance = Φ(margin ÷ <span class="m-sig"></span>). <span class="m-sig"></span> points is the game-to-game swing in top-four vs top-four games.</p></div>
       <div class="lever"><h3>Comparing the cycles</h3><p>A Chow test: one regression with a separate set of factor weights for 2025–26, checked for whether those extra weights explain anything the shared ones don't. Plus training on one cycle and predicting the other.</p></div>
@@ -331,7 +332,7 @@ const FN=['Shooting','Turnovers','Off. rebounds','Free throws'];
   const A=DATA.a,B=DATA.b,max=80;
   $('cmpBars').innerHTML=FN.map((f,i)=>{
     const row=(D,cls,lab)=>`<div class="cbar"><span class="cl">${lab}</span><div class="ctrack"><i class="${cls}" style="width:${D.share.comp[i]/max*100}%"></i><s style="left:${D.lo.comp[i]/max*100}%;width:${(D.hi.comp[i]-D.lo.comp[i])/max*100}%"></s></div><b>${Math.round(D.share.comp[i])}%</b></div>`;
-    return `<div class="cgrp"><div class="cname">${f}</div>${row(A,'ca','21–24')}${row(B,'cb','25–26')}</div>`}).join('');
+    return `<div class="cgrp"><div class="cname">${f}${i===1?'<small>Higher = turnovers decide more of the result, not more turnovers</small>':''}</div>${row(A,'ca','21–24')}${row(B,'cb','25–26')}</div>`}).join('');
   const C=DATA.cons,ca=A.canraw,cb=B.canraw;
   const tiles=[
     ['Same weights',`p = ${C.chow_close[1].toFixed(2)}`,`In close games, letting 2025–26 have its own factor weights explains nothing extra. Across all games, including blowouts, the weights differ only slightly (p = ${C.chow_all[1].toFixed(2)}): no factor's value moves by more than 0.07 points of margin per point of edge.`],
