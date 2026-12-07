@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada Basketball Tournaments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #e8eaef;
+    --border2: #d3d8e0;
+    --text: #0f172a;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+    --accent: #D80621;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  .header {
+    background: var(--accent);
+    padding: 28px 24px;
+    color: #fff;
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  .header-inner img {
+    height: 72px;
+    width: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.2));
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .header p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+  /* One row per year: Canada plays about four tournaments a year, so four
+     across keeps a year on a single line. */
+  .year + .year { margin-top: 30px; }
+  .year-label {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .year-label::after { content: ""; flex: 1; height: 1px; background: var(--border2); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px)  { .grid { grid-template-columns: 1fr; } }
+  .banner-fallback {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), #8f1420); font-size: 40px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.1);
+    border-color: var(--border2);
+  }
+  .banner {
+    position: relative;
+    aspect-ratio: 1230 / 630;
+    overflow: hidden;
+    background: #0f172a;
+  }
+  .banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.35);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(2px);
+  }
+  .body {
+    padding: 14px 16px 16px;
+  }
+  .full-name {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cta {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  /* Fills the empty slots in a year with fewer than four tournaments: how
+     Canada did that season, one line per event. */
+  .season {
+    grid-column: span var(--span, 1);
+    display: flex; flex-direction: column;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--border2);
+    background: rgba(255,255,255,.55);
+  }
+  @media (max-width: 1000px) {
+    .season { grid-column: 1 / -1; }
+    .season.fits-half { grid-column: auto / span 1; }
+  }
+  @media (max-width: 560px) { .season, .season.fits-half { grid-column: 1 / -1; } }
+  .season-kicker {
+    margin: 0 0 2px;
+    font-size: 11px; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .season-title { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+  .season-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .season-list li {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+    font-size: 13px; color: var(--text);
+  }
+  .season-list .pl {
+    font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: #eef0f4; color: #3f4a5a; font-variant-numeric: tabular-nums;
+  }
+  .season-list .pl.p1 { background: #fbf1d3; color: #8a6a0a; }
+  .season-list .pl.p2 { background: #eceff2; color: #56606b; }
+  .season-list .pl.p3 { background: #f7e6d8; color: #8a4a1c; }
+  .season-list .rec { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+  .season-total {
+    margin-top: auto; padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+  }
+  .season-total span { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-inner">
+      <img src="./assets/canada-basketball-logo.webp" alt="Canada Basketball">
+      <div>
+        <h1>Canada Basketball Tournaments</h1>
+      </div>
+    </div>
+  </div>
+  <main>
+    <section class="year">
+      <h2 class="year-label">ANALYSIS &amp; COMPARISONS</h2>
+      <div class="grid">
+
+      <a class="card" href="./what-wins/">
+        <div class="banner">
+          <img src="./assets/banners/what-wins.webp" alt="What wins senior games" loading="lazy">
+          <span class="badge">Analysis</span>
+        </div>
+        <div class="body">
+          <p class="full-name">What wins senior games</p>
+          <div class="meta">258 senior FIBA games &nbsp;·&nbsp; 2021–26</div>
+          <div class="cta">See what decides the result &rarr;</div>
+        </div>
+      </a>
+      </div>
+    </section>
+    <section class="year">
+      <h2 class="year-label">2024</h2>
+      <div class="grid">
+
+      <a class="card" href="./olympic-qualifying-sopron-2024/">
+        <div class="banner">
+          <img src="./assets/banners/olympic-qualifying-sopron-2024.webp" alt="FIBA Women's Olympic Qualifying Tournament 2024 — Sopron" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">FIBA Women's Olympic Qualifying Tournament 2024 — Sopron</p>
+          <div class="meta">Sopron, Hungary &nbsp;·&nbsp; 8–11 Feb 2024</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+
+      <a class="card" href="./olympics-paris-2024/">
+        <div class="banner">
+          <img src="./assets/banners/olympics-paris-2024.webp" alt="Paris 2024 Olympic Games — Women's Basketball" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">Paris 2024 Olympic Games — Women's Basketball</p>
+          <div class="meta">Paris & Lille, France &nbsp;·&nbsp; 28 Jul – 11 Aug 2024</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+        <div class="season" style="--span:2">
+          <p class="season-kicker">2024 season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list"><li><span>Olympic Qualifying</span><span class="pl p3">3rd</span><span class="rec">1–2</span></li><li><span>Paris Olympic Games</span><span class="pl p11">11th</span><span class="rec">0–3</span></li></ul>
+          <div class="season-total">Record 1–5 <span>· 1 podium</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="year">
+      <h2 class="year-label">2023</h2>
+      <div class="grid">
+
+      <a class="card" href="./americup-2023/">
+        <div class="banner">
+          <img src="./assets/banners/americup-2023.webp" alt="FIBA Women's AmeriCup 2023" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">FIBA Women's AmeriCup 2023</p>
+          <div class="meta">León, Mexico &nbsp;·&nbsp; 1–9 Jul 2023</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+        <div class="season fits-half" style="--span:3">
+          <p class="season-kicker">2023 season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list"><li><span>AmeriCup</span><span class="pl p3">3rd</span><span class="rec">6–1</span></li></ul>
+          <div class="season-total">Record 6–1 <span>· 1 podium</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="year">
+      <h2 class="year-label">2022</h2>
+      <div class="grid">
+
+      <a class="card" href="./wc-qualifying-osaka-2022/">
+        <div class="banner">
+          <img src="./assets/banners/wc-qualifying-osaka-2022.webp" alt="FIBA Women's Basketball World Cup 2022 Qualifying Tournament — Osaka" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">FIBA Women's Basketball World Cup 2022 Qualifying Tournament — Osaka</p>
+          <div class="meta">Osaka, Japan &nbsp;·&nbsp; 10–13 Feb 2022</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+
+      <a class="card" href="./world-cup-2022/">
+        <div class="banner">
+          <img src="./assets/banners/world-cup-2022.webp" alt="FIBA Women's Basketball World Cup 2022" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">FIBA Women's Basketball World Cup 2022</p>
+          <div class="meta">Sydney, Australia &nbsp;·&nbsp; 22 Sep – 1 Oct 2022</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+        <div class="season" style="--span:2">
+          <p class="season-kicker">2022 season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list"><li><span>World Cup Qualifying</span><span class="pl p1">1st</span><span class="rec">1–1</span></li><li><span>World Cup</span><span class="pl p4">4th</span><span class="rec">5–3</span></li></ul>
+          <div class="season-total">Record 6–4 <span>· 1 podium</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="year">
+      <h2 class="year-label">2021</h2>
+      <div class="grid">
+
+      <a class="card" href="./americup-2021/">
+        <div class="banner">
+          <img src="./assets/banners/americup-2021.webp" alt="FIBA Women's AmeriCup 2021" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">FIBA Women's AmeriCup 2021</p>
+          <div class="meta">San Juan, Puerto Rico &nbsp;·&nbsp; 11–19 Jun 2021</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+
+      <a class="card" href="./olympics-tokyo-2020/">
+        <div class="banner">
+          <img src="./assets/banners/olympics-tokyo-2020.webp" alt="Tokyo 2020 Olympic Games — Women's Basketball" loading="lazy">
+          <span class="badge">Final</span>
+        </div>
+        <div class="body">
+          <p class="full-name">Tokyo 2020 Olympic Games — Women's Basketball</p>
+          <div class="meta">Tokyo, Japan &nbsp;·&nbsp; 26 Jul – 8 Aug 2021</div>
+          <div class="cta">View dashboard &rarr;</div>
+        </div>
+      </a>
+        <div class="season" style="--span:2">
+          <p class="season-kicker">2021 season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list"><li><span>AmeriCup</span><span class="pl p4">4th</span><span class="rec">5–2</span></li><li><span>Tokyo Olympic Games</span><span class="pl p9">9th</span><span class="rec">1–2</span></li></ul>
+          <div class="season-total">Record 6–4</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
