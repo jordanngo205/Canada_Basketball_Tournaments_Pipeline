@@ -23,8 +23,11 @@ unpacked as (
         fetched_at,
         payload -> 'game'                          as game,
         payload -> 'gameDetails'                   as details,
-        payload -> 'gameDetails' -> 'c' -> 0       as home,
-        payload -> 'gameDetails' -> 'c' -> 1       as away
+        -- c[0] is home unless FIBA swapped them; see teams_swapped().
+        payload -> 'gameDetails' -> 'c'
+            -> (case when {{ teams_swapped('payload') }} then 1 else 0 end) as home,
+        payload -> 'gameDetails' -> 'c'
+            -> (case when {{ teams_swapped('payload') }} then 0 else 1 end) as away
     from source
 
 )

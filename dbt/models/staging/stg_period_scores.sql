@@ -10,6 +10,7 @@ with source as (
 
     select
         game_id,
+        {{ teams_swapped('payload') }}                as swapped,
         payload -> 'gameDetails' -> 'quartersScores' as quarters
     from {{ latest_games() }}
 
@@ -21,8 +22,10 @@ flattened as (
         s.game_id,
         p.period ->> 'period'       as period,
         p.idx                       as period_number,
-        (p.period ->> 'teamA')::int as home_points,
-        (p.period ->> 'teamB')::int as away_points
+        -- quartersScores follows gameDetails.c, so it is swapped wherever
+        -- c is (see teams_swapped()).
+        (p.period ->> case when s.swapped then 'teamB' else 'teamA' end)::int as home_points,
+        (p.period ->> case when s.swapped then 'teamA' else 'teamB' end)::int as away_points
     from source s,
          lateral jsonb_array_elements(s.quarters) with ordinality as p(period, idx)
 

@@ -7,6 +7,7 @@ with games as (
 
     select
         game_id,
+        payload,
         payload -> 'gameDetails' -> 'c' as teams
     from {{ latest_games() }}
 
@@ -16,7 +17,7 @@ sides as (
 
     select
         g.game_id,
-        case when t.idx = 1 then 'home' else 'away' end as side,
+        case when (t.idx = 1) != {{ teams_swapped('g.payload') }} then 'home' else 'away' end as side,
         t.team ->> 'Id'      as team_id,
         (t.team ->> 'Score')::int as final_score,
         t.team -> 'Stats'    as st

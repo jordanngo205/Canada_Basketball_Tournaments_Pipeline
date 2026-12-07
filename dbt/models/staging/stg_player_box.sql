@@ -16,13 +16,14 @@ with games as (
 
 sides as (
 
-    -- c[0] is home, c[1] is away. `with ordinality` so that's written down
-    -- rather than something you have to already know.
+    -- c[0] is home, c[1] is away, unless FIBA swapped them (teams_swapped()).
+    -- `with ordinality` so that's written down rather than something you
+    -- have to already know.
     select
         g.game_id,
         g.payload,
-        case when t.idx = 1 then 'home' else 'away' end as side,
-        case when t.idx = 1 then 'playersTeamA' else 'playersTeamB' end as roster_key,
+        case when (t.idx = 1) != {{ teams_swapped('g.payload') }} then 'home' else 'away' end as side,
+        case when (t.idx = 1) != {{ teams_swapped('g.payload') }} then 'playersTeamA' else 'playersTeamB' end as roster_key,
         t.team
     from games g,
          lateral jsonb_array_elements(g.teams) with ordinality as t(team, idx)

@@ -13,6 +13,11 @@ with source as (
         game_id,
         payload -> 'playByPlay' -> 'items' as periods
     from {{ latest_games() }}
+    -- Competitions whose archived play-by-play is incomplete (see
+    -- pbp_unreliable_competitions in dbt_project.yml). Their box scores are
+    -- fine and stay; they just get no shot charts or momentum.
+    where coalesce(payload -> 'game' -> 'competition' ->> 'competitionId', '')
+          not in ({% for c in var('pbp_unreliable_competitions') %}'{{ c }}'{% if not loop.last %}, {% endif %}{% endfor %})
 
 ),
 
