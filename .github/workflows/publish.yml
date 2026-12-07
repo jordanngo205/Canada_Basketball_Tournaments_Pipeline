@@ -91,7 +91,16 @@ jobs:
           fi
           git commit -m "Rebuild dashboard — $(date -u '+%Y-%m-%d %H:%M UTC')"
           # Another run may have landed while this one was scraping. Rebase
-          # rather than force: docs/ is generated, so the newer build wins and
-          # nothing is lost either way.
-          git pull --rebase --autostash origin main
-          git push origin HEAD:main
+          # rather than force: docs/ is generated, so this run's build wins
+          # any conflict. Two builds always differ in their "Updated" stamp,
+          # so without -X theirs (during a rebase, "theirs" is the commit being
+          # replayed: this run's) every overlap failed on a merge conflict.
+          # Retried in case yet another run pushes between the pull and push.
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash -X theirs origin main
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Push rejected (attempt $attempt), main moved; retrying."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push after 3 attempts."
+          exit 1
