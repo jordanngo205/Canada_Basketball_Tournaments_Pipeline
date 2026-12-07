@@ -87,7 +87,14 @@ class RawGame:
         points: dict[str, tuple[int, int]] = {}
         prev_a = prev_b = 0
         for name, (cum_a, cum_b) in self.period_scores().items():
-            cur_a, cur_b = int(cum_a or 0), int(cum_b or 0)
+            # Archive games (Tokyo 2020) leave some running totals as
+            # '$undefined'. This is only for the log line, so a missing total
+            # carries the previous one rather than stopping the run.
+            try:
+                cur_a = int(undefined_to_none(cum_a) or 0) or prev_a
+                cur_b = int(undefined_to_none(cum_b) or 0) or prev_b
+            except (TypeError, ValueError):
+                cur_a, cur_b = prev_a, prev_b
             points[name] = (cur_a - prev_a, cur_b - prev_b)
             prev_a, prev_b = cur_a, cur_b
         return points
