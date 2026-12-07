@@ -163,6 +163,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .sbar .t{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
 .sbar .t i{display:block;height:100%;border-radius:4px}
 .shift p{margin:0;font-size:14px;color:var(--soft);line-height:1.45}
+.tvt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);margin-top:22px;align-items:start}
+@media(max-width:860px){.tvt{grid-template-columns:1fr}}
+.tvt .tiles{grid-template-columns:1fr}
+.tt{width:100%;border-collapse:collapse;font-size:15px}
+.tt th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tt td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.tt tr:last-child td{border-bottom:0}
+.tt b{font:800 22px "Barlow Condensed",sans-serif;color:var(--red)}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tile span{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
 .tile b{display:block;font:800 clamp(28px,3.4vw,36px) "Barlow Condensed",sans-serif;line-height:1.05;margin:4px 0 6px}
@@ -255,6 +263,25 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     </div>
     <div class="chart" id="scatter" style="margin-top:12px"><svg role="img" aria-label="Scatter of shooting edge against score margin"></svg><div class="tip" id="tip"></div></div>
     <div class="legend"><span><i style="background:var(--red)"></i>Canada</span><span><i style="background:var(--dot)"></i>Other games</span><span id="r"></span></div>
+    <div class="tvt">
+      <div class="panel">
+        <h3 class="h3">Twos or threes?</h3>
+        <p class="sub" style="margin-bottom:12px">eFG already counts a three as 1.5 twos, so it's the shooting battle that matters, not the shot. For a team taking only twos, eFG is just its 2-point %: making 50% of twos is worth the same as 33% of threes. And there is no fixed bar. It's the opponent's eFG.</p>
+        <table class="tt">
+          <thead><tr><th>Team's eFG</th><th>Shot better than opponent</th><th>Shot worse</th></tr></thead>
+          <tbody>
+            <tr><td>40–45%</td><td><b>77%</b> won</td><td>22% won</td></tr>
+            <tr><td>45–50%</td><td><b>82%</b> won</td><td>12% won</td></tr>
+            <tr><td>50–55%</td><td><b>91%</b> won</td><td>43% won</td></tr>
+          </tbody>
+        </table>
+        <p class="note">516 senior team-games, both cycles. 45% is about what a typical opponent shoots (median 44.8%); top-four teams shoot better, so the bar against them is higher.</p>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span>Same edge, two-heavy wins more</span><b>92% vs 81%</b><p>Among teams that out-shot their opponent, those taking more twos than the median won 92% (117 team-games); three-heavy teams won 81% (138). The gap holds up statistically (p = 0.001). Inside shots also draw fouls and lead to offensive rebounds, which eFG doesn't count. A correlation, not proof of cause.</p></div>
+        <div class="tile"><span>Canada</span><b>27–1 vs 4–18</b><p>Canada's record when it shot better than the opponent, and when it didn't, across both cycles.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
