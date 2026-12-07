@@ -99,6 +99,17 @@ def list_events() -> list[dict]:
     raise RuntimeError("Couldn't read the event index — page structure may have changed.")
 
 
+def event_path(slug: str) -> str:
+    """Where an event lives under /en/ on FIBA's site.
+
+    Current events have a slug under /en/events/. Older ones (before 2024)
+    only exist in FIBA's archive, at /en/history/<competition>/<edition>, so
+    those are pinned by that path instead: "history/303-fiba-womens-americup/9568".
+    The game pages underneath carry the same payload either way.
+    """
+    return slug if slug.startswith("history/") else f"events/{slug}"
+
+
 def schedule_row(node: dict, slug: str) -> dict | None:
     """One fixture from an event's schedule, or None if it has no game id.
 
@@ -151,7 +162,7 @@ def schedule_row(node: dict, slug: str) -> dict | None:
             and home_score is not None and away_score is not None
             and home_score != away_score
         ),
-        "url": f"{BASE}/en/events/{slug}/games/{game_id}-{home}-{away}",
+        "url": f"{BASE}/en/{event_path(slug)}/games/{game_id}-{home}-{away}",
     }
 
 
@@ -163,7 +174,7 @@ def event_games(slug: str, played_only: bool = True) -> list[dict]:
     warehouse. gameStatisticStatusCode flips EMPTY -> VALID when the stats are
     final. That's the one to trust.
     """
-    url = f"{BASE}/en/events/{slug}/games"
+    url = f"{BASE}/en/{event_path(slug)}/games"
     html = fetch(url)
 
     nodes: list[dict] = []

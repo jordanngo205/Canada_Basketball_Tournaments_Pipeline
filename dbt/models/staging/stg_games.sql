@@ -46,7 +46,18 @@ select
     away ->> 'Id'                                                as away_team_id,
     (away ->> 'Score')::int                                      as away_score,
 
-    nullif(game -> 'competition' ->> 'officialName', '$undefined') as competition,
+    -- FIBA names most competitions without the year ("FIBA Women's
+    -- AmeriCup"), and every model keys on this name, so the 2021, 2023 and
+    -- 2025 AmeriCups would merge into one tournament. Add the season's year
+    -- unless the name already carries one ("... 2026 Qualifying Tournament",
+    -- "Tokyo 2020 ...").
+    case
+        when nullif(game -> 'competition' ->> 'officialName', '$undefined') ~ '\d{4}'
+        then game -> 'competition' ->> 'officialName'
+        else nullif(game -> 'competition' ->> 'officialName', '$undefined') || ' '
+             || coalesce(nullif(game -> 'competition' ->> 'season', '$undefined'),
+                         left(game -> 'competition' ->> 'start', 4))
+    end                                                            as competition,
     nullif(game -> 'competition' ->> 'fibaZone', '$undefined')     as fiba_zone,
     nullif(game -> 'round' ->> 'roundName', '$undefined')          as round_name,
     nullif(game ->> 'hostCity', '$undefined')                      as city,

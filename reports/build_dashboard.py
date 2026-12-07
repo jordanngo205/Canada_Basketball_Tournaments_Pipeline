@@ -322,8 +322,8 @@ def build(competition: str, conn_str: str | None = None) -> str:
     # Each page gets its own tab title, so tabs and bookmarks can be told
     # apart: the hub's display name where there is one, else the competition
     # with its year.
-    label = HUB_LABELS.get(slugify(competition), (None,))[0] or \
-        f"{competition} {meta['start'][:4]}".strip()
+    # The competition name already carries its year (see stg_games).
+    label = HUB_LABELS.get(slugify(competition), (None,))[0] or competition
     label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     out = out.replace("<title>FIBA WBB Tournament Dashboard</title>",
                       f"<title>{label} · Canada Basketball</title>", 1)
@@ -343,12 +343,12 @@ PUBLISHED_SLUGS = {
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament France": "wc-qualifying-villeurbanne-2026",
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament Puerto Rico": "wc-qualifying-san-juan-2026",
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament China": "wc-qualifying-wuhan-2026",
-    "FIBA U18 Women's AmeriCup": "u18-americup-2026",
-    "FIBA U17 Women's Basketball World Cup": "u17-world-cup-2026",
-    "FIBA Women's Olympic Pre-Qualifying Tournament": "olympic-pre-qualifying-2026",
-    "FIBA Women's AmeriCup": "americup-2025",
-    "FIBA U16 Women's AmeriCup": "u16-americup-2025",
-    "FIBA U19 Women's Basketball World Cup": "u19-world-cup-2025",
+    "FIBA U18 Women's AmeriCup 2026": "u18-americup-2026",
+    "FIBA U17 Women's Basketball World Cup 2026": "u17-world-cup-2026",
+    "FIBA Women's Olympic Pre-Qualifying Tournament 2026": "olympic-pre-qualifying-2026",
+    "FIBA Women's AmeriCup 2025": "americup-2025",
+    "FIBA U16 Women's AmeriCup 2025": "u16-americup-2025",
+    "FIBA U19 Women's Basketball World Cup 2025": "u19-world-cup-2025",
 }
 
 

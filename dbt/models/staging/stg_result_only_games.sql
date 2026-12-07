@@ -15,7 +15,11 @@ with results as (
 events as (
 
     select distinct
-        split_part(source_url, '/', 6) as event_slug,
+        -- The pinned slug: what sits between /en/ and /games/, minus the
+        -- events/ prefix current events have. Archive events keep their
+        -- history/... path, so two editions of the same competition don't
+        -- share a slug.
+        substring(source_url from '/en/(?:events/)?(.+)/games/') as event_slug,
         competition
     from {{ ref('stg_games') }}
 
