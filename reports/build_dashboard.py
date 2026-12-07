@@ -507,7 +507,10 @@ HUB_LABELS = {
 BANNERS = {
     "wc-qualifying-istanbul-2026", "u18-americup-2026", "u17-world-cup-2026",
     "olympic-pre-qualifying-2026", "americup-2025", "u16-americup-2025",
-    "u19-world-cup-2025", "olympics-paris-2024",
+    "u19-world-cup-2025",
+    "americup-2021", "olympics-tokyo-2020", "wc-qualifying-osaka-2022",
+    "world-cup-2022", "americup-2023", "olympic-qualifying-sopron-2024",
+    "olympics-paris-2024",
     # Campaign comparison pages share the set: FIBA's WCQT artwork.
     "wc-qualifying-2026",
 }
