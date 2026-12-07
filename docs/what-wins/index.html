@@ -121,6 +121,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .pair b{display:block;font:800 28px "Barlow Condensed",sans-serif;line-height:1.05}
 .pair span{font-size:13.5px;color:var(--soft)}
 @media(max-width:520px){.pairs{grid-template-columns:1fr}}
+.methods{grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr))}
+.methods p{margin:0;font-size:14.5px;color:var(--soft);line-height:1.5}
 @media(prefers-reduced-motion:reduce){.fill,.nba,#needle,.col i{transition:none!important}}
 .back{display:inline-block;color:#fff;opacity:.9;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:14px}
 .back:hover{opacity:1;text-decoration:underline}
@@ -224,6 +226,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <h2>The levers behind each factor</h2>
     <p class="sub">Nothing outside the four factors improves the prediction. These measures matter because they move the factors. Correlation across all senior team-games.</p>
     <div class="levers" id="levers"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>How this was calculated</h2>
+    <p class="sub">Every number on this page comes from one of these. Edges are always team minus opponent, per game.</p>
+    <div class="levers methods">
+      <div class="lever"><h3>Factor importance</h3><p>Linear regression of score margin on the four factor edges. It gives the points of margin each 1-point edge is worth and how much of the result the four factors explain (98% of senior margins).</p></div>
+      <div class="lever"><h3>Each factor's share</h3><p>Shapley decomposition of that regression's explained variance, which splits credit fairly when the factors overlap. This is the 58% / 20% / 19% / 4% split.</p></div>
+      <div class="lever"><h3>Picking winners</h3><p>Logistic regression on the same edges, trained with one tournament held out at a time, so accuracy is always measured on games the model never saw (97% of senior games).</p></div>
+      <div class="lever"><h3>Win chance and the simulator</h3><p>Expected margin from the factor edges, turned into a win chance with a normal curve: win chance = Φ(margin ÷ 21.3). 21.3 points is the game-to-game swing in top-four vs top-four games.</p></div>
+      <div class="lever"><h3>Beyond the four factors</h3><p>The held-out regression again, adding one other stat at a time (steals, assists, fast breaks, shot mix and more) and checking whether prediction error drops. None improved it meaningfully; the lever correlations show how they feed the factors.</p></div>
+      <div class="lever"><h3>Defend, rebound, share</h3><p>Plain win-loss counts by how many of the three keys a team hit, the same method as the original claim, so the results compare directly. Defend uses the opponent's own FG% average for that tournament.</p></div>
+    </div>
   </div>
 </section>
 
