@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Wins Senior Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a broadcast stats package for a coaching staff
+   IDEA the TV graphics pack: red scoreboard band, condensed numerals, stat bars
+   PICTURE the win-probability simulator: four edge sliders driving a big dial
+   COLOUR white / near-black ground, Canada red leads, slate supports, gold marks targets
+   TYPE Barlow Condensed (scoreboard numerals) + Inter
+   LAYOUT red band with finding + four figures; then factor bars beside the simulator; scatter; game log; levers */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f5f7,#1b1e23);--line:light-dark(#e2e5ea,#2b3038);--ink:light-dark(#111418,#f2f4f7);--soft:light-dark(#56606c,#a9b2bf);--red:light-dark(#D80621,#ff4b55);--redbg:light-dark(#fde8ea,#3a1418);--gold:light-dark(#9a6f00,#e3b93a);--dot:light-dark(#b9c0ca,#4a525e);--win:light-dark(#111418,#f2f4f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif}
+.hero{background:linear-gradient(120deg,#b30419,#D80621 55%,#e8243a);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(26px,4vw,48px))}
+.kicker{font-weight:600;font-size:14px;opacity:.9;margin:0 0 6px}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1;letter-spacing:-.01em;margin:0 0 10px;font-weight:800;text-transform:uppercase}
+.lede{max-width:62ch;margin:0;font-size:17px;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.25);border-radius:12px;overflow:hidden}
+.fig1{background:rgba(0,0,0,.18);padding:14px 16px}
+.fig1 b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,4.4vw,48px);line-height:1;font-weight:800}
+.fig1 span{font-size:13.5px;opacity:.92}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.05;margin:0 0 4px;font-weight:800;text-transform:uppercase;letter-spacing:.005em}
+.sub{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.2vw,24px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);gap:2px;flex-wrap:wrap}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:none;color:var(--soft);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.frow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.frow:last-of-type{border-bottom:0}
+.fname{font-weight:700;line-height:1.2}.fname small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.track{position:relative;height:30px;background:var(--bg);border-radius:6px;border:1px solid var(--line)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--dot);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.fill.lead{background:var(--red)}
+.nba{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55;transition:left .5s}
+.fval{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:800;text-align:right;white-space:nowrap}
+.note{font-size:13.5px;color:var(--soft);margin:12px 0 0}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:520px){.sim{grid-template-columns:1fr}}
+.dial{position:relative;max-width:340px;width:100%;margin:0 auto;padding:0 8px}
+.dial svg{width:100%;height:auto;display:block;overflow:visible}
+.dial .read{text-align:center;margin-top:8px}
+.dial .read b{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,6vw,60px);line-height:.95;font-weight:800;display:block}
+.dial .read span{font-size:13.5px;color:var(--soft)}
+.slide{margin:10px 0 14px}
+.slide label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.slide output{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;white-space:nowrap}
+.slide small{display:block;color:var(--soft);font-size:13px;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:2px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg);border:3px solid var(--red);margin-top:-9px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.presets button{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.presets button:hover{border-color:var(--red)}
+.presets button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.gap{margin-top:10px;font-size:14.5px}
+.gap b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.chart{position:relative;height:clamp(320px,46vw,460px)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart svg text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 11px;font-size:13.5px;line-height:1.35;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .12s;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin:10px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.games{display:grid;gap:10px}
+.game{display:grid;grid-template-columns:minmax(10em,1.1fr) repeat(4,minmax(0,1fr));gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.game.l{border-left:5px solid var(--red)}.game.w{border-left:5px solid var(--win)}
+.res{display:flex;gap:10px;align-items:center}
+.chip{font:800 15px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:5px;background:var(--ink);color:var(--bg);letter-spacing:.03em}
+.game.l .chip{background:var(--red);color:#fff}
+.res b{font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1}
+.res small{display:block;color:var(--soft);font-size:13px}
+.mini{font-size:13px;color:var(--soft)}
+.mini .bar{position:relative;height:12px;margin-top:4px;background:var(--bg);border-radius:3px}
+.mini .bar::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--soft)}
+.mini .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.mini .pos{background:var(--ink)}.mini .neg{background:var(--red)}
+.mini em{font-style:normal;font-weight:700;color:var(--ink);white-space:nowrap}
+.game.headrow{background:none;border:0;padding:0 14px;font-size:13px;color:var(--soft);font-weight:600}
+@media(max-width:700px){.game{grid-template-columns:repeat(4,minmax(0,1fr))}.res{grid-column:1/-1}.game.headrow{display:none}.mini::before{content:attr(data-l);display:block}}
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px}
+.lever{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.lever h3{margin:0 0 10px;font:800 22px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14.5px}
+.lrow .lb{height:8px;background:var(--bg);border-radius:4px;margin-top:4px;overflow:hidden}
+.lrow .lb i{display:block;height:100%;background:var(--red);border-radius:4px}
+.lrow .lb i.n{background:var(--soft)}
+.lrow b{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-align:right}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+.foot p{max-width:80ch;margin:0 0 8px}
+.drs{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.drs{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:240px;border-bottom:2px solid var(--ink);padding-top:8px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.col b{font:800 30px "Barlow Condensed",sans-serif;line-height:1;margin-bottom:6px}
+.col i{display:block;border-radius:6px 6px 0 0;background:var(--dot);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.col.hot i{background:var(--red)}
+.ax{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-size:13.5px;color:var(--soft);margin-top:6px}
+.ax strong{display:block;color:var(--ink);font-size:15px}
+.acc{display:grid;gap:12px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 3.2em 3.2em;gap:10px;align-items:center;font-size:14.5px}
+.arow.h{font-size:13px;color:var(--soft);font-weight:600}
+.arow b{font:800 22px "Barlow Condensed",sans-serif;text-align:right}
+.arow .lb{height:8px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden}
+.arow .lb i{display:block;height:100%;background:var(--red)}
+.arow .lb i.q{background:var(--dot)}
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pair b{display:block;font:800 28px "Barlow Condensed",sans-serif;line-height:1.05}
+.pair span{font-size:13.5px;color:var(--soft)}
+@media(max-width:520px){.pairs{grid-template-columns:1fr}}
+.methods{grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr))}
+.methods p{margin:0;font-size:14.5px;color:var(--soft);line-height:1.5}
+@media(prefers-reduced-motion:reduce){.fill,.nba,#needle,.col i{transition:none!important}}
+.back{display:inline-block;color:#fff;opacity:.9;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:14px}
+.back:hover{opacity:1;text-decoration:underline}
+</style>
+
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <a class="back" href="../">← All tournaments</a>
+    <p class="kicker">Canada Basketball · Senior women · 107 FIBA games, 2025–26</p>
+    <h1>Shooting wins senior games</h1>
+    <p class="lede">The four factors explain 98% of every scoreline. Shooting is more than half of it, and it is the one battle Canada is not winning against top-four teams.</p>
+    <div class="figs">
+      <div class="fig1"><b>89%</b><span>of games won by the team that shot better (95 of 107)</span></div>
+      <div class="fig1"><b>98%</b><span>of score margin explained by the four factors</span></div>
+      <div class="fig1"><b>6–5</b><span>Canada vs top-four finishers (6–0 vs the rest)</span></div>
+      <div class="fig1"><b>60% → 70%</b><span>Canada's win chance vs top four, now and the target</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap grid2">
+    <div>
+      <h2>What decides the result</h2>
+      <p class="sub">Each factor's share of the score margin it explains, with the NBA weights Dean Oliver published for comparison.</p>
+      <div class="seg" role="group" aria-label="Which games">
+        <button id="sAll" aria-pressed="false">All senior games</button>
+        <button id="sComp" aria-pressed="true">Close games (15 pts or fewer)</button>
+      </div>
+      <div id="frows" style="margin-top:12px"></div>
+      <p class="note"><span style="display:inline-block;width:2px;height:12px;background:currentColor;vertical-align:-1px;margin-right:6px"></span>Oliver's NBA weight · <span id="ppe"></span></p>
+    </div>
+    <div class="panel">
+      <h2>Win-chance simulator</h2>
+      <p class="sub" style="margin-bottom:8px">Canada's average edges against top-four teams. Move them and see the win chance.</p>
+      <div class="sim">
+        <div class="dial" id="dial"></div>
+        <div id="sliders"></div>
+      </div>
+      <div class="presets" role="group" aria-label="Presets">
+        <button data-p="now">Canada now</button>
+        <button data-p="70">70% plan</button>
+        <button data-p="75">75% plan</button>
+      </div>
+      <p class="gap" id="gap"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Shoot better, win</h2>
+    <p class="sub">Every senior game: shooting edge against the final margin. Shooting edge is the eFG% difference, where eFG% = (FGM + 0.5 × 3PM) ÷ FGA: twos and threes together, with a made three worth 1.5 twos. Free throws are a separate factor. Hover a dot for the game.</p>
+    <div class="seg" role="group" aria-label="Highlight">
+      <button data-h="all" aria-pressed="true">All games</button>
+      <button data-h="can" aria-pressed="false">Canada</button>
+      <button data-h="top" aria-pressed="false">Canada vs top four</button>
+    </div>
+    <div class="chart" id="scatter" style="margin-top:12px"><svg role="img" aria-label="Scatter of shooting edge against score margin for 107 senior games"></svg><div class="tip" id="tip"></div></div>
+    <div class="legend"><span><i style="background:var(--red)"></i>Canada</span><span><i style="background:var(--dot)"></i>Other games</span><span id="r"></span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Canada vs the top four</h2>
+    <p class="sub">"Top four" means the opponent finished in the top four of that tournament: Argentina, Brazil and the USA at the 2025 AmeriCup; Mexico and New Zealand at the Olympic Pre-Qualifier; Türkiye, Hungary, Japan and Australia at World Cup Qualifying in Istanbul. All five losses came with Canada shooting worse. Bars show Canada's edge in each factor; right of centre is good.</p>
+    <div class="games" id="games"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Does "defend, rebound, share" hold up?</h2>
+    <p class="sub">The rule: hold the opponent under their own FG% average, win the rebounding battle, and have more assists than turnovers. Hit 2 of 3 and win 75%. Tested on the same 107 senior games.</p>
+    <div class="drs">
+      <div>
+        <div class="cols" id="cols" role="img" aria-label="Win rate by number of keys hit"></div>
+        <div class="ax" id="ax"></div>
+        <div class="pairs" id="pairs"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 4px;font:800 24px 'Barlow Condensed',sans-serif;text-transform:uppercase">Which rule picks the winner?</h3>
+        <p class="sub" style="margin-bottom:12px">Share of senior team-games where each rule called the result.</p>
+        <div class="acc">
+          <div class="arow h"><span></span><span style="text-align:right">All</span><span style="text-align:right">Close</span></div>
+          <div class="arow"><div>Four factors<div class="lb"><i style="width:99.1%"></i></div></div><b>99%</b><b>96%</b></div>
+          <div class="arow"><div>Shot better (eFG% alone)<div class="lb"><i class="q" style="width:89.7%"></i></div></div><b>90%</b><b>75%</b></div>
+          <div class="arow"><div>2 or more DRS keys<div class="lb"><i class="q" style="width:81.3%"></i></div></div><b>81%</b><b>64%</b></div>
+        </div>
+        <p class="note">Close = decided by 10 or fewer (56 team-games). Canada's 62–66 loss to Japan hit all three keys: it lost the shooting and turnover battles.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>The levers behind each factor</h2>
+    <p class="sub">Nothing outside the four factors improves the prediction. These measures matter because they move the factors. Correlation across all senior team-games.</p>
+    <div class="levers" id="levers"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>How this was calculated</h2>
+    <p class="sub">Every number on this page comes from one of these. Edges are always team minus opponent, per game.</p>
+    <div class="levers methods">
+      <div class="lever"><h3>Factor importance</h3><p>Linear regression of score margin on the four factor edges. It gives the points of margin each 1-point edge is worth and how much of the result the four factors explain (98% of senior margins).</p></div>
+      <div class="lever"><h3>Each factor's share</h3><p>Shapley decomposition of that regression's explained variance, which splits credit fairly when the factors overlap. This is the 58% / 20% / 19% / 4% split.</p></div>
+      <div class="lever"><h3>Picking winners</h3><p>Logistic regression on the same edges, trained with one tournament held out at a time, so accuracy is always measured on games the model never saw (97% of senior games).</p></div>
+      <div class="lever"><h3>Win chance and the simulator</h3><p>Expected margin from the factor edges, turned into a win chance with a normal curve: win chance = Φ(margin ÷ 21.3). 21.3 points is the game-to-game swing in top-four vs top-four games.</p></div>
+      <div class="lever"><h3>Beyond the four factors</h3><p>The held-out regression again, adding one other stat at a time (steals, assists, fast breaks, shot mix and more) and checking whether prediction error drops. None improved it meaningfully; the lever correlations show how they feed the factors.</p></div>
+      <div class="lever"><h3>Defend, rebound, share</h3><p>Plain win-loss counts by how many of the three keys a team hit, the same method as the original claim, so the results compare directly. Defend uses the opponent's own FG% average for that tournament.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p>Data: every senior game the pipeline holds (Women's AmeriCup 2025, Olympic Pre-Qualifier 2026, four World Cup qualifying tournaments 2026), 107 games, Canada 17. Shooting is eFG%, turnovers per 100 possessions, rebounding is offensive rebound %, free throws are made per field-goal attempt. "Top four" means the opponent finished top four at that tournament.</p>
+    <p>A snapshot of the data as of 7 December 2026; it does not update with the scheduled runs.</p>
+    <p>Win chances assume a normal spread of ±21 points around the expected margin, the swing seen in top-four vs top-four games. Canada's own sample is small (11 games against the top four), and the levers are correlations, not proof of cause.</p>
+  </div>
+</footer>
+
+<script>
+{
+const DATA={"games":[{"t":"AmeriCup '25","a":"ARG","b":"BRA","m":-21,"e":-20.7,"v":10.2,"o":-19.9,"f":2.1,"c":0,"top":1,"w":0,"pts":50,"op":71},{"t":"AmeriCup '25","a":"CAN","b":"ESA","m":66,"e":27.3,"v":7.4,"o":50.1,"f":30.6,"c":1,"top":0,"w":1,"pts":100,"op":34},{"t":"AmeriCup '25","a":"DOM","b":"ESA","m":2,"e":1.3,"v":-10.8,"o":10.8,"f":9.8,"c":0,"top":0,"w":1,"pts":61,"op":59},{"t":"AmeriCup '25","a":"CAN","b":"ARG","m":23,"e":17.1,"v":-5.7,"o":5.1,"f":14.4,"c":1,"top":1,"w":1,"pts":71,"op":48},{"t":"AmeriCup '25","a":"ARG","b":"DOM","m":16,"e":5.7,"v":4.3,"o":21.7,"f":-23.7,"c":0,"top":0,"w":1,"pts":67,"op":51},{"t":"AmeriCup '25","a":"CAN","b":"BRA","m":-9,"e":-6.7,"v":2.6,"o":-5.5,"f":-15.6,"c":1,"top":1,"w":0,"pts":65,"op":74},{"t":"AmeriCup '25","a":"DOM","b":"BRA","m":-27,"e":-22.0,"v":-9.9,"o":12.5,"f":-4.4,"c":0,"top":1,"w":0,"pts":46,"op":73},{"t":"AmeriCup '25","a":"ESA","b":"ARG","m":-19,"e":-4.4,"v":-8.8,"o":-14.0,"f":-2.7,"c":0,"top":1,"w":0,"pts":57,"op":76},{"t":"AmeriCup '25","a":"CAN","b":"DOM","m":36,"e":12.7,"v":-1.3,"o":26.5,"f":3.2,"c":1,"top":0,"w":1,"pts":82,"op":46},{"t":"AmeriCup '25","a":"BRA","b":"ESA","m":57,"e":22.6,"v":9.1,"o":39.4,"f":14.3,"c":0,"top":0,"w":1,"pts":106,"op":49},{"t":"AmeriCup '25","a":"COL","b":"PUR","m":-3,"e":-1.7,"v":-8.4,"o":-1.8,"f":19.1,"c":0,"top":0,"w":0,"pts":65,"op":68},{"t":"AmeriCup '25","a":"CHI","b":"USA","m":-61,"e":-22.8,"v":-18.7,"o":-32.8,"f":-5.8,"c":0,"top":1,"w":0,"pts":47,"op":108},{"t":"AmeriCup '25","a":"MEX","b":"CHI","m":17,"e":-6.9,"v":10.0,"o":23.1,"f":21.1,"c":0,"top":0,"w":1,"pts":76,"op":59},{"t":"AmeriCup '25","a":"USA","b":"COL","m":37,"e":15.0,"v":-2.8,"o":36.0,"f":4.7,"c":0,"top":0,"w":1,"pts":80,"op":43},{"t":"AmeriCup '25","a":"COL","b":"MEX","m":11,"e":11.5,"v":1.3,"o":-3.1,"f":-0.2,"c":0,"top":0,"w":1,"pts":71,"op":60},{"t":"AmeriCup '25","a":"PUR","b":"USA","m":-18,"e":-13.8,"v":0.0,"o":-9.4,"f":-5.7,"c":0,"top":1,"w":0,"pts":62,"op":80},{"t":"AmeriCup '25","a":"MEX","b":"PUR","m":-17,"e":-17.5,"v":3.9,"o":3.4,"f":-7.3,"c":0,"top":0,"w":0,"pts":60,"op":77},{"t":"AmeriCup '25","a":"CHI","b":"COL","m":-26,"e":-12.1,"v":-2.8,"o":-5.6,"f":-20.1,"c":0,"top":0,"w":0,"pts":33,"op":59},{"t":"AmeriCup '25","a":"USA","b":"MEX","m":56,"e":24.0,"v":16.6,"o":14.4,"f":8.3,"c":0,"top":0,"w":1,"pts":104,"op":48},{"t":"AmeriCup '25","a":"PUR","b":"CHI","m":37,"e":25.0,"v":-4.0,"o":9.1,"f":4.5,"c":0,"top":0,"w":1,"pts":75,"op":38},{"t":"AmeriCup '25","a":"BRA","b":"MEX","m":23,"e":4.8,"v":6.6,"o":24.3,"f":-3.5,"c":0,"top":0,"w":1,"pts":84,"op":61},{"t":"AmeriCup '25","a":"PUR","b":"ARG","m":-2,"e":-5.7,"v":-7.4,"o":14.3,"f":8.1,"c":0,"top":1,"w":0,"pts":51,"op":53},{"t":"AmeriCup '25","a":"USA","b":"DOM","m":66,"e":19.8,"v":17.7,"o":28.7,"f":9.6,"c":0,"top":0,"w":1,"pts":110,"op":44},{"t":"AmeriCup '25","a":"CAN","b":"COL","m":24,"e":7.3,"v":4.1,"o":15.3,"f":20.6,"c":1,"top":0,"w":1,"pts":73,"op":49},{"t":"AmeriCup '25","a":"MEX","b":"PUR","m":-5,"e":-4.1,"v":-8.1,"o":9.3,"f":-6.3,"c":0,"top":0,"w":0,"pts":67,"op":72},{"t":"AmeriCup '25","a":"DOM","b":"COL","m":-28,"e":-19.2,"v":4.0,"o":-2.5,"f":-0.2,"c":0,"top":0,"w":0,"pts":53,"op":81},{"t":"AmeriCup '25","a":"BRA","b":"ARG","m":40,"e":27.5,"v":6.9,"o":15.1,"f":20.4,"c":0,"top":1,"w":1,"pts":108,"op":68},{"t":"AmeriCup '25","a":"CAN","b":"USA","m":-12,"e":-10.7,"v":-5.0,"o":15.2,"f":-7.0,"c":1,"top":1,"w":0,"pts":53,"op":65},{"t":"AmeriCup '25","a":"MEX","b":"DOM","m":30,"e":15.2,"v":-3.7,"o":14.1,"f":9.0,"c":0,"top":0,"w":1,"pts":84,"op":54},{"t":"AmeriCup '25","a":"PUR","b":"COL","m":-11,"e":-8.8,"v":10.1,"o":-5.0,"f":-20.1,"c":0,"top":0,"w":0,"pts":65,"op":76},{"t":"AmeriCup '25","a":"CAN","b":"ARG","m":1,"e":-4.5,"v":-7.9,"o":21.2,"f":15.6,"c":1,"top":1,"w":1,"pts":76,"op":75},{"t":"AmeriCup '25","a":"BRA","b":"USA","m":-8,"e":3.2,"v":-7.6,"o":-16.2,"f":9.1,"c":0,"top":1,"w":0,"pts":84,"op":92},{"t":"Olympic Pre-Qual '26","a":"BRA","b":"SSD","m":-2,"e":1.6,"v":3.5,"o":-19.3,"f":-7.1,"c":0,"top":0,"w":0,"pts":61,"op":63},{"t":"Olympic Pre-Qual '26","a":"ARG","b":"NZL","m":-22,"e":-30.8,"v":15.8,"o":-9.1,"f":-9.2,"c":0,"top":1,"w":0,"pts":35,"op":57},{"t":"Olympic Pre-Qual '26","a":"NZL","b":"BRA","m":-3,"e":1.3,"v":-8.1,"o":2.5,"f":3.4,"c":0,"top":1,"w":0,"pts":53,"op":56},{"t":"Olympic Pre-Qual '26","a":"SSD","b":"ARG","m":-3,"e":0.0,"v":-18.8,"o":9.8,"f":29.7,"c":0,"top":0,"w":0,"pts":61,"op":64},{"t":"Olympic Pre-Qual '26","a":"BRA","b":"ARG","m":5,"e":9.9,"v":-22.7,"o":17.9,"f":52.6,"c":0,"top":0,"w":1,"pts":58,"op":53},{"t":"Olympic Pre-Qual '26","a":"NZL","b":"SSD","m":8,"e":1.4,"v":2.9,"o":3.8,"f":6.6,"c":0,"top":0,"w":1,"pts":82,"op":74},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"SEN","m":15,"e":4.5,"v":4.2,"o":14.1,"f":-17.1,"c":1,"top":0,"w":1,"pts":72,"op":57},{"t":"Olympic Pre-Qual '26","a":"MEX","b":"PHI","m":3,"e":0.6,"v":-1.2,"o":16.0,"f":5.0,"c":0,"top":0,"w":1,"pts":61,"op":58},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"PHI","m":47,"e":14.7,"v":9.2,"o":38.1,"f":0.3,"c":1,"top":0,"w":1,"pts":85,"op":38},{"t":"Olympic Pre-Qual '26","a":"SEN","b":"MEX","m":-14,"e":-16.2,"v":0.0,"o":9.7,"f":7.0,"c":0,"top":1,"w":0,"pts":65,"op":79},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"MEX","m":6,"e":1.5,"v":-7.2,"o":17.5,"f":12.1,"c":1,"top":1,"w":1,"pts":70,"op":64},{"t":"Olympic Pre-Qual '26","a":"PHI","b":"SEN","m":4,"e":25.0,"v":1.4,"o":-31.2,"f":-17.3,"c":0,"top":0,"w":1,"pts":79,"op":75},{"t":"Olympic Pre-Qual '26","a":"MEX","b":"BRA","m":19,"e":11.4,"v":8.3,"o":-6.0,"f":15.0,"c":0,"top":1,"w":1,"pts":83,"op":64},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"NZL","m":15,"e":15.8,"v":-1.4,"o":13.3,"f":-36.5,"c":1,"top":1,"w":1,"pts":86,"op":71},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"MEX","m":30,"e":21.0,"v":0.0,"o":15.3,"f":11.8,"c":1,"top":1,"w":1,"pts":83,"op":53},{"t":"WCQ Istanbul '26","a":"JPN","b":"HUN","m":-12,"e":0.8,"v":-1.3,"o":-22.7,"f":-16.6,"c":0,"top":1,"w":0,"pts":65,"op":77},{"t":"WCQ Istanbul '26","a":"CAN","b":"TUR","m":-2,"e":-8.4,"v":4.1,"o":-4.1,"f":0.4,"c":1,"top":1,"w":0,"pts":69,"op":71},{"t":"WCQ Istanbul '26","a":"ARG","b":"AUS","m":-26,"e":-15.8,"v":0.0,"o":-6.7,"f":-7.5,"c":0,"top":1,"w":0,"pts":65,"op":91},{"t":"WCQ Istanbul '26","a":"CAN","b":"HUN","m":22,"e":8.0,"v":8.0,"o":10.3,"f":-1.5,"c":1,"top":1,"w":1,"pts":75,"op":53},{"t":"WCQ Istanbul '26","a":"AUS","b":"JPN","m":10,"e":6.7,"v":-6.9,"o":28.6,"f":-5.2,"c":0,"top":1,"w":1,"pts":81,"op":71},{"t":"WCQ Istanbul '26","a":"TUR","b":"ARG","m":-4,"e":0.6,"v":1.6,"o":-14.7,"f":-13.0,"c":0,"top":0,"w":0,"pts":55,"op":59},{"t":"WCQ Istanbul '26","a":"AUS","b":"HUN","m":13,"e":-2.3,"v":5.6,"o":14.1,"f":2.7,"c":0,"top":1,"w":1,"pts":71,"op":58},{"t":"WCQ Istanbul '26","a":"CAN","b":"ARG","m":34,"e":20.5,"v":-8.9,"o":37.2,"f":18.9,"c":1,"top":0,"w":1,"pts":75,"op":41},{"t":"WCQ Istanbul '26","a":"JPN","b":"TUR","m":-8,"e":0.0,"v":-3.0,"o":-7.2,"f":-11.0,"c":0,"top":1,"w":0,"pts":67,"op":75},{"t":"WCQ Istanbul '26","a":"HUN","b":"ARG","m":11,"e":2.2,"v":-2.6,"o":27.8,"f":2.4,"c":0,"top":0,"w":1,"pts":92,"op":81},{"t":"WCQ Istanbul '26","a":"TUR","b":"AUS","m":-3,"e":-1.7,"v":-2.6,"o":4.4,"f":-6.2,"c":0,"top":1,"w":0,"pts":74,"op":77},{"t":"WCQ Istanbul '26","a":"CAN","b":"JPN","m":-4,"e":-6.3,"v":-12.7,"o":26.1,"f":4.0,"c":1,"top":1,"w":0,"pts":62,"op":66},{"t":"WCQ Istanbul '26","a":"TUR","b":"HUN","m":-15,"e":-3.5,"v":-10.3,"o":-13.0,"f":13.8,"c":0,"top":1,"w":0,"pts":74,"op":89},{"t":"WCQ Istanbul '26","a":"JPN","b":"ARG","m":44,"e":33.8,"v":13.0,"o":-9.5,"f":30.3,"c":0,"top":0,"w":1,"pts":83,"op":39},{"t":"WCQ Istanbul '26","a":"CAN","b":"AUS","m":-6,"e":-6.0,"v":8.1,"o":-4.1,"f":-7.1,"c":1,"top":1,"w":0,"pts":76,"op":82},{"t":"WCQ San Juan '26","a":"ESP","b":"NZL","m":49,"e":25.7,"v":29.2,"o":-10.9,"f":12.6,"c":0,"top":0,"w":1,"pts":99,"op":50},{"t":"WCQ San Juan '26","a":"ITA","b":"PUR","m":37,"e":24.6,"v":9.0,"o":-2.8,"f":3.9,"c":0,"top":1,"w":1,"pts":78,"op":41},{"t":"WCQ San Juan '26","a":"USA","b":"SEN","m":64,"e":43.3,"v":8.0,"o":15.7,"f":7.4,"c":0,"top":0,"w":1,"pts":110,"op":46},{"t":"WCQ San Juan '26","a":"NZL","b":"ITA","m":-23,"e":-8.4,"v":-26.3,"o":2.4,"f":16.2,"c":0,"top":1,"w":0,"pts":51,"op":74},{"t":"WCQ San Juan '26","a":"SEN","b":"ESP","m":-33,"e":-21.8,"v":-12.3,"o":7.3,"f":3.5,"c":0,"top":1,"w":0,"pts":51,"op":84},{"t":"WCQ San Juan '26","a":"PUR","b":"USA","m":-43,"e":-24.8,"v":-5.4,"o":-17.3,"f":-13.3,"c":0,"top":1,"w":0,"pts":48,"op":91},{"t":"WCQ San Juan '26","a":"SEN","b":"NZL","m":16,"e":9.4,"v":12.4,"o":8.8,"f":-23.5,"c":0,"top":0,"w":1,"pts":61,"op":45},{"t":"WCQ San Juan '26","a":"USA","b":"ITA","m":34,"e":28.1,"v":-1.4,"o":7.3,"f":9.7,"c":0,"top":1,"w":1,"pts":93,"op":59},{"t":"WCQ San Juan '26","a":"ESP","b":"PUR","m":39,"e":27.4,"v":2.9,"o":22.1,"f":-3.9,"c":0,"top":1,"w":1,"pts":91,"op":52},{"t":"WCQ San Juan '26","a":"NZL","b":"USA","m":-55,"e":-33.0,"v":-23.5,"o":12.8,"f":-7.0,"c":0,"top":1,"w":0,"pts":46,"op":101},{"t":"WCQ San Juan '26","a":"PUR","b":"SEN","m":9,"e":10.3,"v":0.0,"o":-9.6,"f":3.1,"c":0,"top":0,"w":1,"pts":56,"op":47},{"t":"WCQ San Juan '26","a":"ITA","b":"ESP","m":12,"e":2.3,"v":20.6,"o":-24.7,"f":9.3,"c":0,"top":1,"w":1,"pts":68,"op":56},{"t":"WCQ San Juan '26","a":"PUR","b":"NZL","m":16,"e":6.9,"v":2.8,"o":15.3,"f":3.7,"c":0,"top":0,"w":1,"pts":77,"op":61},{"t":"WCQ San Juan '26","a":"ESP","b":"USA","m":-14,"e":-6.7,"v":2.7,"o":-15.5,"f":2.8,"c":0,"top":1,"w":0,"pts":70,"op":84},{"t":"WCQ San Juan '26","a":"SEN","b":"ITA","m":-50,"e":-32.3,"v":-15.8,"o":-3.0,"f":-27.4,"c":0,"top":1,"w":0,"pts":35,"op":85},{"t":"WCQ Villeurbanne '26","a":"NGR","b":"COL","m":33,"e":16.9,"v":9.9,"o":9.4,"f":22.0,"c":0,"top":0,"w":1,"pts":70,"op":37},{"t":"WCQ Villeurbanne '26","a":"FRA","b":"PHI","m":49,"e":23.5,"v":7.1,"o":26.6,"f":2.8,"c":0,"top":0,"w":1,"pts":115,"op":66},{"t":"WCQ Villeurbanne '26","a":"GER","b":"KOR","m":27,"e":18.2,"v":-4.1,"o":20.1,"f":6.4,"c":0,"top":1,"w":1,"pts":76,"op":49},{"t":"WCQ Villeurbanne '26","a":"COL","b":"FRA","m":-40,"e":-22.9,"v":-13.9,"o":-16.8,"f":-9.2,"c":0,"top":1,"w":0,"pts":48,"op":88},{"t":"WCQ Villeurbanne '26","a":"KOR","b":"NGR","m":17,"e":9.8,"v":12.2,"o":-18.9,"f":2.2,"c":0,"top":1,"w":1,"pts":77,"op":60},{"t":"WCQ Villeurbanne '26","a":"PHI","b":"GER","m":-33,"e":-11.7,"v":-1.1,"o":-33.3,"f":-10.6,"c":0,"top":1,"w":0,"pts":80,"op":113},{"t":"WCQ Villeurbanne '26","a":"KOR","b":"COL","m":30,"e":20.6,"v":7.3,"o":1.1,"f":-4.2,"c":0,"top":0,"w":1,"pts":82,"op":52},{"t":"WCQ Villeurbanne '26","a":"GER","b":"FRA","m":-22,"e":-23.5,"v":0.0,"o":0.8,"f":-3.7,"c":0,"top":1,"w":0,"pts":63,"op":85},{"t":"WCQ Villeurbanne '26","a":"NGR","b":"PHI","m":17,"e":7.0,"v":-5.7,"o":24.5,"f":12.4,"c":0,"top":0,"w":1,"pts":101,"op":84},{"t":"WCQ Villeurbanne '26","a":"COL","b":"GER","m":-21,"e":-11.3,"v":-8.7,"o":-11.3,"f":20.3,"c":0,"top":1,"w":0,"pts":57,"op":78},{"t":"WCQ Villeurbanne '26","a":"PHI","b":"KOR","m":-31,"e":-16.8,"v":-7.5,"o":-11.3,"f":23.6,"c":0,"top":1,"w":0,"pts":74,"op":105},{"t":"WCQ Villeurbanne '26","a":"FRA","b":"NGR","m":7,"e":6.9,"v":-4.0,"o":0.7,"f":10.4,"c":0,"top":1,"w":1,"pts":93,"op":86},{"t":"WCQ Villeurbanne '26","a":"PHI","b":"COL","m":15,"e":3.9,"v":15.1,"o":-6.1,"f":2.8,"c":0,"top":0,"w":1,"pts":74,"op":59},{"t":"WCQ Villeurbanne '26","a":"NGR","b":"GER","m":-8,"e":-6.4,"v":3.7,"o":-0.4,"f":-5.8,"c":0,"top":1,"w":0,"pts":73,"op":81},{"t":"WCQ Villeurbanne '26","a":"KOR","b":"FRA","m":-27,"e":-13.3,"v":0.0,"o":-19.9,"f":-15.6,"c":0,"top":1,"w":0,"pts":62,"op":89},{"t":"WCQ Wuhan '26","a":"CHN","b":"MLI","m":13,"e":7.7,"v":1.3,"o":-3.5,"f":5.6,"c":0,"top":1,"w":1,"pts":81,"op":68},{"t":"WCQ Wuhan '26","a":"CZE","b":"SSD","m":37,"e":10.8,"v":19.3,"o":10.0,"f":-4.6,"c":0,"top":0,"w":1,"pts":89,"op":52},{"t":"WCQ Wuhan '26","a":"BRA","b":"BEL","m":-29,"e":-24.2,"v":2.7,"o":-25.0,"f":18.1,"c":0,"top":1,"w":0,"pts":70,"op":99},{"t":"WCQ Wuhan '26","a":"MLI","b":"CZE","m":13,"e":2.3,"v":-5.3,"o":20.3,"f":26.7,"c":0,"top":1,"w":1,"pts":77,"op":64},{"t":"WCQ Wuhan '26","a":"BEL","b":"CHN","m":15,"e":14.1,"v":9.6,"o":-11.2,"f":-17.1,"c":0,"top":1,"w":1,"pts":80,"op":65},{"t":"WCQ Wuhan '26","a":"SSD","b":"BRA","m":-15,"e":-4.3,"v":-9.9,"o":2.9,"f":-4.1,"c":0,"top":0,"w":0,"pts":79,"op":94},{"t":"WCQ Wuhan '26","a":"BEL","b":"MLI","m":31,"e":18.1,"v":1.4,"o":23.0,"f":3.2,"c":0,"top":1,"w":1,"pts":81,"op":50},{"t":"WCQ Wuhan '26","a":"BRA","b":"CZE","m":-19,"e":-0.8,"v":-23.3,"o":-1.7,"f":24.0,"c":0,"top":1,"w":0,"pts":65,"op":84},{"t":"WCQ Wuhan '26","a":"CHN","b":"SSD","m":10,"e":-1.5,"v":9.0,"o":11.4,"f":-13.3,"c":0,"top":0,"w":1,"pts":86,"op":76},{"t":"WCQ Wuhan '26","a":"MLI","b":"BRA","m":-3,"e":-2.5,"v":-1.2,"o":0.6,"f":5.3,"c":0,"top":0,"w":0,"pts":73,"op":76},{"t":"WCQ Wuhan '26","a":"SSD","b":"BEL","m":-38,"e":-14.1,"v":-18.2,"o":-10.4,"f":13.9,"c":0,"top":1,"w":0,"pts":64,"op":102},{"t":"WCQ Wuhan '26","a":"CZE","b":"CHN","m":-10,"e":-14.2,"v":8.1,"o":7.0,"f":-12.3,"c":0,"top":1,"w":0,"pts":74,"op":84},{"t":"WCQ Wuhan '26","a":"SSD","b":"MLI","m":-23,"e":6.3,"v":-23.6,"o":-3.3,"f":4.2,"c":0,"top":1,"w":0,"pts":74,"op":97},{"t":"WCQ Wuhan '26","a":"CHN","b":"BRA","m":12,"e":8.2,"v":5.4,"o":-9.6,"f":-3.0,"c":0,"top":0,"w":1,"pts":83,"op":71},{"t":"WCQ Wuhan '26","a":"BEL","b":"CZE","m":43,"e":30.0,"v":5.2,"o":7.1,"f":6.2,"c":0,"top":1,"w":1,"pts":93,"op":50}],"canTop":[{"t":"AmeriCup '25","a":"CAN","b":"ARG","m":23,"e":17.1,"v":-5.7,"o":5.1,"f":14.4,"c":1,"top":1,"w":1,"pts":71,"op":48},{"t":"AmeriCup '25","a":"CAN","b":"BRA","m":-9,"e":-6.7,"v":2.6,"o":-5.5,"f":-15.6,"c":1,"top":1,"w":0,"pts":65,"op":74},{"t":"AmeriCup '25","a":"CAN","b":"USA","m":-12,"e":-10.7,"v":-5.0,"o":15.2,"f":-7.0,"c":1,"top":1,"w":0,"pts":53,"op":65},{"t":"AmeriCup '25","a":"CAN","b":"ARG","m":1,"e":-4.5,"v":-7.9,"o":21.2,"f":15.6,"c":1,"top":1,"w":1,"pts":76,"op":75},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"MEX","m":6,"e":1.5,"v":-7.2,"o":17.5,"f":12.1,"c":1,"top":1,"w":1,"pts":70,"op":64},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"NZL","m":15,"e":15.8,"v":-1.4,"o":13.3,"f":-36.5,"c":1,"top":1,"w":1,"pts":86,"op":71},{"t":"Olympic Pre-Qual '26","a":"CAN","b":"MEX","m":30,"e":21.0,"v":0.0,"o":15.3,"f":11.8,"c":1,"top":1,"w":1,"pts":83,"op":53},{"t":"WCQ Istanbul '26","a":"CAN","b":"TUR","m":-2,"e":-8.4,"v":4.1,"o":-4.1,"f":0.4,"c":1,"top":1,"w":0,"pts":69,"op":71},{"t":"WCQ Istanbul '26","a":"CAN","b":"HUN","m":22,"e":8.0,"v":8.0,"o":10.3,"f":-1.5,"c":1,"top":1,"w":1,"pts":75,"op":53},{"t":"WCQ Istanbul '26","a":"CAN","b":"JPN","m":-4,"e":-6.3,"v":-12.7,"o":26.1,"f":4.0,"c":1,"top":1,"w":0,"pts":62,"op":66},{"t":"WCQ Istanbul '26","a":"CAN","b":"AUS","m":-6,"e":-6.0,"v":8.1,"o":-4.1,"f":-7.1,"c":1,"top":1,"w":0,"pts":76,"op":82}]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* factor shares */
+const FACT=[
+ {k:'Shooting',s:'eFG%',all:53.5,comp:57.6,nba:40,ppe:[1.09,1.04]},
+ {k:'Turnovers',s:'forced minus committed',all:20.7,comp:20.2,nba:25,ppe:[0.93,0.86]},
+ {k:'Off. rebounds',s:'ORB%',all:20.7,comp:18.6,nba:20,ppe:[0.51,0.43]},
+ {k:'Free throws',s:'made per FGA',all:5.0,comp:3.6,nba:15,ppe:[0.18,0.20]}];
+let mode='comp';
+function drawShares(){
+  const max=60;
+  $('frows').innerHTML=FACT.map((f,i)=>`<div class="frow"><div class="fname">${esc(f.k)}<small>${esc(f.s)}</small></div>
+   <div class="track"><div class="fill${i?'':' lead'}" style="width:${f[mode]/max*100}%"></div><div class="nba" style="left:${f.nba/max*100}%" title="NBA weight ${f.nba}%"></div></div>
+   <div class="fval">${f[mode].toFixed(0)}%</div></div>`).join('');
+  const j=mode==='all'?0:1;
+  $('ppe').textContent=`1 point of edge is worth ${FACT.map(f=>f.ppe[j].toFixed(1)).join(' / ')} points of margin`;
+  $('sAll').setAttribute('aria-pressed',mode==='all');$('sComp').setAttribute('aria-pressed',mode==='comp');
+}
+$('sAll').onclick=()=>{mode='all';drawShares()};$('sComp').onclick=()=>{mode='comp';drawShares()};
+drawShares();
+
+/* simulator */
+const C=[1.09,0.92,0.51,0.19],SIG=21.3;
+const SL=[
+ {id:'e',l:'Shooting edge',u:'eFG pts',min:-10,max:20,step:.1},
+ {id:'v',l:'Turnover edge',u:'per 100 poss',min:-10,max:15,step:.1},
+ {id:'o',l:'Off. rebound edge',u:'ORB pts',min:-15,max:35,step:.1},
+ {id:'f',l:'Free-throw edge',u:'per 100 FGA',min:-20,max:20,step:.1}];
+const PRE={now:[1.9,-1.6,10.0,-0.8],'70':[4.5,1.5,10.0,-0.8],'75':[5.9,3.2,10.0,-0.8]};
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+$('sliders').innerHTML=SL.map(s=>`<div class="slide"><label for="r_${s.id}"><span>${esc(s.l)}<small>${esc(s.u)}</small></span><output id="o_${s.id}"></output></label><input type="range" id="r_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}"></div>`).join('');
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+function dial(p){
+  const W=340,H=200,cx=170,cy=182,R=128,a=t=>Math.PI*(1-t);
+  const pt=(t,r)=>[cx+r*Math.cos(a(t)),cy-r*Math.sin(a(t))];
+  const arc=(t0,t1,r)=>{const[x0,y0]=pt(t0,r),[x1,y1]=pt(t1,r);return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`};
+  const ticks=[.5,.6,.7,.8].map(t=>{const[x0,y0]=pt(t,R-24),[x1,y1]=pt(t,R+6),[xl,yl]=pt(t,R+20);return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--gold)" stroke-width="2"/><text x="${xl}" y="${yl}" text-anchor="middle" font-size="13" fill="var(--gold)" font-family="Inter" font-weight="700">${t*100}%</text>`}).join('');
+  const[nx,ny]=pt(p,R);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${arc(0,1,R)}" stroke="var(--line)" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${arc(0,Math.max(p,.002),R)}" stroke="var(--red)" stroke-width="22" fill="none" stroke-linecap="round"/>${ticks}<circle id="needle" cx="${nx}" cy="${ny}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/></svg>`;
+}
+function sim(){
+  const v=SL.map(s=>+$('r_'+s.id).value);
+  SL.forEach((s,i)=>{$('o_'+s.id).textContent=sgn(v[i]);const el=$('r_'+s.id);el.style.setProperty('--p',((v[i]-s.min)/(s.max-s.min)*100)+'%')});
+  const m=v.reduce((a,x,i)=>a+x*C[i],0),p=Phi(m/SIG);
+  $('dial').innerHTML=dial(p)+`<div class="read"><b>${Math.round(p*100)}%</b><span>win chance vs top four<br>expected margin ${sgn(m)}</span></div>`;
+  const z70=0.5244*SIG,gap=z70-m;
+  $('gap').innerHTML=gap>0?`To reach 70%: <b>+${gap.toFixed(1)}</b> more points a game, about <b>+${(gap/C[0]).toFixed(1)}</b> eFG or <b>+${(gap/C[1]).toFixed(1)}</b> turnover edge.`:`At or above the 70% target.`;
+}
+function setPre(k){PRE[k].forEach((x,i)=>$('r_'+SL[i].id).value=x);sim()}
+SL.forEach(s=>$('r_'+s.id).addEventListener('input',sim));
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>setPre(b.dataset.p));
+setPre('now');
+
+/* scatter */
+let hl='all';
+const sc=$('scatter'),svg=sc.querySelector('svg'),tip=$('tip');
+const G=DATA.games;
+{const n=G.length,mx=G.reduce((a,g)=>a+g.e,0)/n,my=G.reduce((a,g)=>a+g.m,0)/n;
+ let sxy=0,sxx=0,syy=0;G.forEach(g=>{sxy+=(g.e-mx)*(g.m-my);sxx+=(g.e-mx)**2;syy+=(g.m-my)**2});
+ $('r').textContent=`r = ${(sxy/Math.sqrt(sxx*syy)).toFixed(2)} across ${n} games`;}
+function drawScatter(){
+  const W=sc.clientWidth,H=sc.clientHeight,L=W<520?38:48,R=12,T=14,B=40;
+  const xs=G.map(g=>g.e),ys=G.map(g=>g.m);
+  const xm=Math.ceil(Math.max(...xs.map(Math.abs))/10)*10,ym=Math.ceil(Math.max(...ys.map(Math.abs))/20)*20;
+  const X=v=>L+(v+xm)/(2*xm)*(W-L-R),Y=v=>T+(ym-v)/(2*ym)*(H-T-B);
+  const xt=[];for(let v=-xm;v<=xm;v+=W<520?20:10)xt.push(v);const yt=[];for(let v=-ym;v<=ym;v+=20)yt.push(v);
+  const on=g=>hl==='all'?g.c:hl==='can'?g.c:g.c&&g.top;
+  const pts=[...G].sort((a,b)=>on(a)-on(b));
+  svg.innerHTML=`<rect x="${X(0)}" y="${T}" width="${X(xm)-X(0)}" height="${Y(0)-T}" fill="var(--panel)"/><rect x="${L}" y="${Y(0)}" width="${X(0)-L}" height="${H-B-Y(0)}" fill="var(--panel)"/>
+  ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`).join('')}
+  ${xt.map(v=>`<text x="${X(v)}" y="${H-B+20}" text-anchor="middle">${v>0?'+':''}${v}</text>`).join('')}
+  <line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H-B}" stroke="var(--soft)"/><line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--soft)"/>
+  <text x="${W-R}" y="${T+14}" text-anchor="end" style="font-weight:700;fill:var(--ink)">Shot better · won</text>
+  <text x="${L+6}" y="${H-B-8}" style="font-weight:700;fill:var(--ink)">Shot worse · lost</text>
+  <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Shooting edge (eFG percentage points) →</text>
+  <text transform="translate(12 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">Final margin</text>
+  ${pts.map((g,i)=>{const h=on(g);return `<circle cx="${X(g.e)}" cy="${Y(g.m)}" r="${h?7:5}" fill="${h?'var(--red)':'var(--dot)'}" stroke="var(--bg)" stroke-width="2" data-i="${G.indexOf(g)}" opacity="${(hl!=='all'&&!h)?0.55:1}"/>`}).join('')}`;
+}
+svg.addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c){tip.style.opacity=0;return}
+  const g=G[+c.dataset.i],b=sc.getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(g.a)} ${g.pts}–${g.op} ${esc(g.b)}</b><br>${esc(g.t)}<br>eFG edge ${sgn(g.e)} · margin ${g.m>0?'+':''}${g.m}`;
+  tip.style.left=Math.min(Math.max(e.clientX-b.left,90),b.width-90)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.style.opacity=1});
+svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hl=b.dataset.h;document.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawScatter()});
+const ro=new ResizeObserver(drawScatter);ro.observe(sc);
+
+/* game log */
+const LIM=[25,15,30,40];
+const bar=(v,lim)=>{const w=Math.min(Math.abs(v)/lim,1)*50;return `<div class="bar"><i class="${v>=0?'pos':'neg'}" style="${v>=0?`left:50%`:`right:50%`};width:${w}%"></i></div>`};
+const cols=[['e','Shooting'],['v','Turnovers'],['o','Off. reb.'],['f','Free throws']];
+$('games').innerHTML=`<div class="game headrow"><div>Game</div>${cols.map(c=>`<div>${c[1]}</div>`).join('')}</div>`+
+ DATA.canTop.map(g=>`<div class="game ${g.w?'w':'l'}"><div class="res"><span class="chip">${g.w?'W':'L'}</span><div><b>${g.pts}–${g.op} ${esc(g.b)}</b><small>${esc(g.t)}</small></div></div>
+ ${cols.map((c,i)=>`<div class="mini" data-l="${c[1]}"><em>${sgn(g[c[0]])}</em>${bar(g[c[0]],LIM[i])}</div>`).join('')}</div>`).join('');
+
+/* levers */
+const LEV=[
+ {h:'Shooting',r:[['More players scoring',.69],['Fast-break points',.49],['Assist rate',.31],['Top-3 scorers share',-.38]]},
+ {h:'Forcing turnovers',r:[['Steals',.80],['Fast-break points',.43],['Blocks',.30]]},
+ {h:'Offensive rebounding',r:[['Putback points',.52],['Fast-break points',.33],['Blocks',.19]]}];
+$('levers').innerHTML=LEV.map(l=>`<div class="lever"><h3>${esc(l.h)}</h3>${l.r.map(([n,v])=>`<div class="lrow"><div>${esc(n)}<div class="lb"><i class="${v<0?'n':''}" style="width:${Math.abs(v)*100}%"></i></div></div><b>${v>0?'+':'−'}${Math.abs(v).toFixed(2)}</b></div>`).join('')}</div>`).join('');
+/* DRS */
+const DRS={sen:{w:[0,24.2,68.7,93.8],n:[33,66,67,48],tot:'91–24 (79%) with 2 or more',p:[['Rebound + Share',92.9,28],['Defend + Share',54.5,22],['Defend + Rebound',47.1,17]]}
+};
+function drawDRS(k){const D=DRS[k];
+ $('cols').innerHTML=D.w.map((w,i)=>`<div class="col${i>=2?' hot':''}"><b>${w.toFixed(0)}%</b><i style="height:${Math.max(w,1.5)*1.7}px"></i></div>`).join('');
+ $('ax').innerHTML=D.w.map((w,i)=>`<div><strong>${i} of 3</strong>${D.n[i]} team-games</div>`).join('');
+ $('pairs').innerHTML=D.p.map(([n,w,c])=>`<div class="pair"><b>${w.toFixed(0)}%</b><span>${esc(n)} only · ${c} team-games</span></div>`).join('');
+}
+drawDRS('sen');
+}
+</script>
+
+</body>
+</html>
