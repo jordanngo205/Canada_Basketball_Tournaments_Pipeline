@@ -393,22 +393,35 @@ def slugify(name: str) -> str:
 def competitions(conn_str: str | None = None) -> list[dict]:
     with psycopg.connect(conn_str or dsn()) as conn:
         return rows(conn, """
-            select competition,
-                   count(*)              as games,
-                   min(game_date)::text  as start,
-                   max(game_date)::text  as "end",
-                   min(city)             as city,
-                   min(country)          as country,
-                   bool_or(home_code = 'CAN' or away_code = 'CAN') as has_canada
-            from analytics_staging.stg_games
-            group by competition
+            -- Canada's finish and record feed each year's season summary.
+            select g.competition,
+                   count(*)                as games,
+                   min(g.game_date)::text  as start,
+                   max(g.game_date)::text  as "end",
+                   min(g.city)             as city,
+                   min(g.country)          as country,
+                   bool_or(g.home_code = 'CAN' or g.away_code = 'CAN') as has_canada,
+                   min(p.placement)        as can_place,
+                   min(r.wins)             as can_wins,
+                   min(r.losses)           as can_losses
+            from analytics_staging.stg_games g
+            left join analytics_marts.mart_final_placement p
+              on  p.competition = g.competition
+             and  p.team_code   = 'CAN'
+            left join (
+                select competition, sum(win) as wins, sum(loss) as losses
+                from analytics_intermediate.int_team_game_opponent
+                where team_code = 'CAN'
+                group by competition
+            ) r on r.competition = g.competition
+            group by g.competition
             -- No `having count(*) > 1` here any more. That used to filter out
             -- CI's seeded fixture, which arrived as a one-game "competition",
             -- but it was a guess standing in for provenance and it would have
             -- hidden a real tournament on its opening day just as effectively.
             -- Fixture rows are flagged at the raw layer now and dropped by the
             -- latest_games() macro, so everything reaching stg_games is real.
-            order by max(game_date) desc
+            order by max(g.game_date) desc
         """)
 
 
@@ -509,6 +522,70 @@ def _campaign_card(c: dict) -> str:
       </a>'''
 
 
+# Stand-alone analysis pages kept in docs/ beside the generated tournament
+# pages. The pipeline doesn't build them, so they stay as published until
+# someone reruns the analysis.
+ANALYSES = [
+    {"slug": "what-wins", "title": "What wins senior games",
+     "meta": "107 senior FIBA games &nbsp;·&nbsp; 2025–26",
+     "cta": "See what decides the result &rarr;"},
+]
+
+
+def _analysis_card(a: dict) -> str:
+    """A hub card for an analysis page, in tournament-card markup."""
+    return f'''
+      <a class="card" href="./{a["slug"]}/">
+        <div class="banner">
+          <div class="banner-fallback">📈</div>
+          <span class="badge">Analysis</span>
+        </div>
+        <div class="body">
+          <p class="full-name">{a["title"]}</p>
+          <div class="meta">{a["meta"]}</div>
+          <div class="cta">{a["cta"]}</div>
+        </div>
+      </a>'''
+
+
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def _short_name(comp: dict) -> str:
+    """'FIBA U16 Women's AmeriCup 2025' -> 'U16 AmeriCup', for the season list."""
+    label = HUB_LABELS.get(slugify(comp["competition"]), (comp["competition"],))[0]
+    label = label.split(" — ")[0]
+    for word in ("FIBA ", "Women's ", "Basketball ", "Tournament"):
+        label = label.replace(word, "")
+    return " ".join(w for w in label.split() if not w.isdigit()).strip()
+
+
+def _season_tile(year: str, events: list[dict], span: int) -> str:
+    """Fills a year's empty slots with how Canada did that season."""
+    items, wins, losses = [], 0, 0
+    for c in events:
+        place = c.get("can_place")
+        pl = (f'<span class="pl p{int(place)}">{_ordinal(int(place))}</span>'
+              if place else '<span class="pl">—</span>')
+        rec = ""
+        if c.get("can_wins") is not None:
+            w, l = int(c["can_wins"]), int(c["can_losses"])
+            wins, losses = wins + w, losses + l
+            rec = f"{w}–{l}"
+        items.append(f'<li><span>{_short_name(c)}</span>{pl}<span class="rec">{rec}</span></li>')
+    podiums = sum(1 for c in events if c.get("can_place") and int(c["can_place"]) <= 3)
+    medals = f' <span>· {podiums} podium{"s" if podiums != 1 else ""}</span>' if podiums else ""
+    fits = " fits-half" if len(events) % 2 == 1 else ""
+    return f'''
+        <div class="season{fits}" style="--span:{span}">
+          <p class="season-kicker">{year} season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list">{"".join(items)}</ul>
+          <div class="season-total">Record {wins}–{losses}{medals}</div>
+        </div>'''
+
+
 def build_hub(comps: list[dict], campaigns: list[dict] | None = None) -> str:
     """The landing page: one row per year, newest first, each year's
     tournaments in the order they were played. Canada plays about four a year,
@@ -525,17 +602,22 @@ def build_hub(comps: list[dict], campaigns: list[dict] | None = None) -> str:
             continue
         by_year.setdefault(str(c["start"])[:4], []).append(c)
     rows = []
-    if campaigns:
-        cards = "\n".join(_campaign_card(c) for c in campaigns)
+    extra = [_analysis_card(a) for a in ANALYSES] + [_campaign_card(c) for c in campaigns or []]
+    if extra:
+        cards = "\n".join(extra)
         rows.append(f'''
     <section class="year">
-      <h2 class="year-label">COMPARE ACROSS QUALIFYING TOURNAMENTS</h2>
+      <h2 class="year-label">ANALYSIS &amp; COMPARISONS</h2>
       <div class="grid">
 {cards}
       </div>
     </section>''')
     for year in sorted(by_year, reverse=True):
-        cards = "\n".join(_card(c) for c in sorted(by_year[year], key=lambda c: str(c["start"])))
+        events = sorted(by_year[year], key=lambda c: str(c["start"]))
+        cards = "\n".join(_card(c) for c in events)
+        # A short year leaves slots empty in its row of four; fill them.
+        if len(events) % 4:
+            cards += _season_tile(year, events, 4 - len(events) % 4)
         rows.append(f'''
     <section class="year">
       <h2 class="year-label">{year}</h2>
