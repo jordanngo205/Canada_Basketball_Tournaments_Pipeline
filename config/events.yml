@@ -34,6 +34,18 @@ pinned:
   - fiba-u18-womens-americup-2026
   - fiba-womens-basketball-world-cup-2026-qualifying-tournament-istanbul-turkiye
 
+  # 2021-2024, the Tokyo-to-Paris Olympic cycle: every senior women's event
+  # Canada played. Kept so the senior analysis can compare one cycle with the
+  # next. FIBA only keeps these in its archive, which has no event slug, so
+  # they're pinned by archive path (see event_path() in ingest/discover.py).
+  - history/303-fiba-womens-americup/9553                              # AmeriCup 2021, San Juan (9568 is 2019)
+  - history/352-womens-olympic-basketball-tournament/9563              # Tokyo 2020 Olympics (2021)
+  - history/311-fiba-womens-olympic-qualifying-tournament/208439       # World Cup 2022 Qualifying, Osaka (3 games: Mali withdrew)
+  - history/306-fiba-womens-basketball-world-cup/208410                # World Cup 2022, Sydney
+  - history/303-fiba-womens-americup/208521                            # AmeriCup 2023, Leon
+  - history/311-fiba-womens-olympic-qualifying-tournament/208781       # Olympic Qualifying 2024, Sopron
+  - womens-olympic-basketball-tournament-paris-2024                    # Paris 2024 Olympics
+
   # The other three World Cup 2026 Qualifying Tournaments. Canada didn't play
   # in these, so discovery would never find them; they're here so the
   # comparison page can rank Canada against all 24 teams in the qualifiers,

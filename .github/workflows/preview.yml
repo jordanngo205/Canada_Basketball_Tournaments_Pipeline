@@ -93,6 +93,22 @@ jobs:
                or possessions not between 50 and 110
             order by competition, game_id" || true
 
+      - name: Keep the raw scrape when the build fails
+        # The warehouse dies with the job. A dump of what was scraped, pushed
+        # to the preview branch in place of the site, lets a failing test be
+        # reproduced locally without scraping FIBA again.
+        if: failure()
+        run: |
+          mkdir -p raw-dump && cd raw-dump
+          docker run --rm --network host postgres:16 pg_dump "$WAREHOUSE_DSN" --schema=raw --no-owner | gzip > raw-scrape.sql.gz
+          git init -q -b preview
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Raw scrape from the failed preview of #${{ github.event.pull_request.number }}"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            HEAD:refs/heads/preview/pr-${{ github.event.pull_request.number }}
+
       - name: Push to preview/pr-${{ github.event.pull_request.number }}
         run: |
           cd preview-site

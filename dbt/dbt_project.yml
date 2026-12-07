@@ -21,3 +21,11 @@ models:
       # Marts are what the PDF reads, so pay the storage to make them fast.
       +materialized: table
       +schema: marts
+
+vars:
+  # FIBA competition ids whose archived play-by-play doesn't add up: running
+  # scores missing and shots short of the box score in about half the games.
+  # Their box scores are complete, so the games stay; only the play-by-play
+  # (shot charts, momentum) is left out.
+  #   9563  Tokyo 2020 Women's Olympic Basketball Tournament
+  pbp_unreliable_competitions: ["9563"]

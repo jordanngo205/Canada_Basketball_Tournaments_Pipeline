@@ -322,8 +322,8 @@ def build(competition: str, conn_str: str | None = None) -> str:
     # Each page gets its own tab title, so tabs and bookmarks can be told
     # apart: the hub's display name where there is one, else the competition
     # with its year.
-    label = HUB_LABELS.get(slugify(competition), (None,))[0] or \
-        f"{competition} {meta['start'][:4]}".strip()
+    # The competition name already carries its year (see stg_games).
+    label = HUB_LABELS.get(slugify(competition), (None,))[0] or competition
     label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     out = out.replace("<title>FIBA WBB Tournament Dashboard</title>",
                       f"<title>{label} · Canada Basketball</title>", 1)
@@ -343,12 +343,20 @@ PUBLISHED_SLUGS = {
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament France": "wc-qualifying-villeurbanne-2026",
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament Puerto Rico": "wc-qualifying-san-juan-2026",
     "FIBA Women's Basketball World Cup 2026 Qualifying Tournament China": "wc-qualifying-wuhan-2026",
-    "FIBA U18 Women's AmeriCup": "u18-americup-2026",
-    "FIBA U17 Women's Basketball World Cup": "u17-world-cup-2026",
-    "FIBA Women's Olympic Pre-Qualifying Tournament": "olympic-pre-qualifying-2026",
-    "FIBA Women's AmeriCup": "americup-2025",
-    "FIBA U16 Women's AmeriCup": "u16-americup-2025",
-    "FIBA U19 Women's Basketball World Cup": "u19-world-cup-2025",
+    "FIBA U18 Women's AmeriCup 2026": "u18-americup-2026",
+    "FIBA U17 Women's Basketball World Cup 2026": "u17-world-cup-2026",
+    "FIBA Women's Olympic Pre-Qualifying Tournament 2026": "olympic-pre-qualifying-2026",
+    "FIBA Women's AmeriCup 2025": "americup-2025",
+    "FIBA U16 Women's AmeriCup 2025": "u16-americup-2025",
+    "FIBA U19 Women's Basketball World Cup 2025": "u19-world-cup-2025",
+    # 2021-2024, the Tokyo-to-Paris cycle, from FIBA's archive.
+    "FIBA Women's AmeriCup 2021": "americup-2021",
+    "Tokyo 2020 Women's Olympic Basketball Tournament": "olympics-tokyo-2020",
+    "FIBA Women's Basketball World Cup Qualifying Tournament Osaka, Japan 2022": "wc-qualifying-osaka-2022",
+    "FIBA Women's Basketball World Cup 2022": "world-cup-2022",
+    "FIBA Women's AmeriCup 2023": "americup-2023",
+    "FIBA Women's Olympic Qualifying Tournament Hungary 2024": "olympic-qualifying-sopron-2024",
+    "Paris 2024 Women's Olympic Basketball Tournament": "olympics-paris-2024",
 }
 
 
@@ -375,6 +383,19 @@ QUALIFY_SPOTS = {
     "americup-2025": 4,
     "u16-americup-2025": 4,
     "u19-world-cup-2025": 4,
+    # 2021-2024. AmeriCups: two groups of five, top four to the quarters.
+    # World Cup 2022: two groups of six, top four to the quarters. Olympics:
+    # three groups of four, eight of twelve go through (top two plus the two
+    # best thirds), so the line sits under third. The qualifying tournaments
+    # were single groups: three of four qualified at Sopron, and two of three
+    # at Osaka (Japan and Canada; Mali withdrew).
+    "americup-2021": 4,
+    "americup-2023": 4,
+    "world-cup-2022": 4,
+    "olympics-tokyo-2020": 3,
+    "olympics-paris-2024": 3,
+    "olympic-qualifying-sopron-2024": 3,
+    "wc-qualifying-osaka-2022": 2,
 }
 
 DEFAULT_QUALIFY_SPOTS = 2
@@ -464,6 +485,20 @@ HUB_LABELS = {
         "FIBA Women's AmeriCup 2025", "Santiago, Chile", "28 Jun – 6 Jul 2025"),
     "u19-world-cup-2025": (
         "FIBA U19 Women's Basketball World Cup 2025", "Brno, Czechia", "12–20 Jul 2025"),
+    "americup-2021": (
+        "FIBA Women's AmeriCup 2021", "San Juan, Puerto Rico", "11–19 Jun 2021"),
+    "olympics-tokyo-2020": (
+        "Tokyo 2020 Olympic Games — Women's Basketball", "Tokyo, Japan", "26 Jul – 8 Aug 2021"),
+    "wc-qualifying-osaka-2022": (
+        "FIBA Women's Basketball World Cup 2022 Qualifying Tournament — Osaka", "Osaka, Japan", "10–13 Feb 2022"),
+    "world-cup-2022": (
+        "FIBA Women's Basketball World Cup 2022", "Sydney, Australia", "22 Sep – 1 Oct 2022"),
+    "americup-2023": (
+        "FIBA Women's AmeriCup 2023", "León, Mexico", "1–9 Jul 2023"),
+    "olympic-qualifying-sopron-2024": (
+        "FIBA Women's Olympic Qualifying Tournament 2024 — Sopron", "Sopron, Hungary", "8–11 Feb 2024"),
+    "olympics-paris-2024": (
+        "Paris 2024 Olympic Games — Women's Basketball", "Paris & Lille, France", "28 Jul – 11 Aug 2024"),
 }
 
 # Which tournaments have artwork in docs/assets/banners. Listed rather than
@@ -473,6 +508,11 @@ BANNERS = {
     "wc-qualifying-istanbul-2026", "u18-americup-2026", "u17-world-cup-2026",
     "olympic-pre-qualifying-2026", "americup-2025", "u16-americup-2025",
     "u19-world-cup-2025",
+    "americup-2021", "olympics-tokyo-2020", "wc-qualifying-osaka-2022",
+    "world-cup-2022", "americup-2023", "olympic-qualifying-sopron-2024",
+    "olympics-paris-2024",
+    # Analysis pages.
+    "what-wins",
     # Campaign comparison pages share the set: FIBA's WCQT artwork.
     "wc-qualifying-2026",
 }
@@ -536,17 +576,19 @@ def _campaign_card(c: dict) -> str:
 # someone reruns the analysis.
 ANALYSES = [
     {"slug": "what-wins", "title": "What wins senior games",
-     "meta": "107 senior FIBA games &nbsp;·&nbsp; 2025–26",
+     "meta": "258 senior FIBA games &nbsp;·&nbsp; 2021–26",
      "cta": "See what decides the result &rarr;"},
 ]
 
 
 def _analysis_card(a: dict) -> str:
     """A hub card for an analysis page, in tournament-card markup."""
+    art = (f'<img src="./assets/banners/{a["slug"]}.webp" alt="{a["title"]}" loading="lazy">'
+           if a["slug"] in BANNERS else '<div class="banner-fallback">📈</div>')
     return f'''
       <a class="card" href="./{a["slug"]}/">
         <div class="banner">
-          <div class="banner-fallback">📈</div>
+          {art}
           <span class="badge">Analysis</span>
         </div>
         <div class="body">
