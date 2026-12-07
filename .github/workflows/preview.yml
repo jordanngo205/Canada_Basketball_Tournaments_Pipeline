@@ -27,7 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 30
+    # A preview that pins nothing new scrapes every pinned tournament (409
+    # games) into an empty warehouse and builds every page: over 30 minutes.
+    timeout-minutes: 60
 
     services:
       postgres:

@@ -153,6 +153,8 @@ select
     n.fga                 as "FGA",
     n.fgm                 as "FGM",
     n.fg3m                as "FG3M",
+    b.fg3a                as "FG3A",
+    b.fta                 as "FTA",
     n.tov                 as "TO",
     m.est_minutes_played  as "MP",
     n.net_points          as "PM",
