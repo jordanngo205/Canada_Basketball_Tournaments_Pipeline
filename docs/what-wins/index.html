@@ -183,6 +183,23 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hm .c{border-radius:6px;padding:8px 4px;text-align:center;line-height:1.1}
 .hm .c b{display:block;font:800 22px "Barlow Condensed",sans-serif}
 .hm .c small{font-size:11.5px;opacity:.8}
+.trend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:6px}
+@media(max-width:1100px){.trend{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.trend{grid-template-columns:1fr}}
+.tm{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-rows:auto repeat(3,auto) 1fr;overflow:hidden}
+.tm .hd{padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.tm .hd h4{margin:0;font:800 22px "Barlow Condensed",sans-serif;text-transform:uppercase;line-height:1}
+.tm .hd small{display:block;color:var(--soft);font-size:12.5px;margin-top:3px}
+.tm .hd .better{display:inline-block;margin-top:7px;font:700 12px Inter,sans-serif;border-radius:999px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
+.tm .rw{padding:9px 12px;border-bottom:1px solid var(--line);min-height:76px}
+.tm .rw.can{background:var(--redbg)}
+.tm .rw .who{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.tm .rw b{display:block;font:800 24px "Barlow Condensed",sans-serif;line-height:1.1;margin-top:3px;white-space:nowrap}
+.tm .ft{padding:10px 12px;font-size:13.5px;line-height:1.4;color:var(--soft)}
+.tm .ft strong{display:block;color:var(--ink);font-size:14px}
+.tm .ft strong.gap{color:var(--red)}
+.chipv{font:700 11px Inter,sans-serif;border-radius:999px;padding:2px 7px;white-space:nowrap;text-transform:none;letter-spacing:0;background:var(--line);color:var(--soft)}
+.chipv.real{background:var(--red);color:#fff}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tile span{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
 .tile b{display:block;font:800 clamp(28px,3.4vw,36px) "Barlow Condensed",sans-serif;line-height:1.05;margin:4px 0 6px}
@@ -226,12 +243,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 <section class="band" style="padding-top:0">
   <div class="wrap">
-    <h2>How the game changed</h2>
-    <p class="sub">The same box-score measures, 2021–24 against 2025–26. A shift counts as real only if its 90% range (resampling whole tournaments) stays clear of zero. Play-by-play measures such as fast breaks, putbacks and shot locations are left out: FIBA's archive didn't record them consistently before 2025.</p>
-    <h3 class="h3" style="margin-top:8px">Across all senior teams</h3>
-    <div class="shifts" id="shiftLeague"></div>
-    <h3 class="h3" style="margin-top:26px">Canada</h3>
-    <div class="shifts" id="shiftCan"></div>
+    <h2>How the game changed, and where Canada stands</h2>
+    <p class="sub">The same six measures for every senior team, for the winners, and for Canada, 2021–24 against 2025–26. Winners against losers says which direction is good for each. A shift counts as real only if its 90% range stays clear of zero.</p>
+    <div class="trend" id="trend"></div>
+    <p class="note">Threes are the share of a team's shots taken from three. Fouls are committed per 100 possessions. Turnovers per 100 possessions. Pace is possessions per game. Canada's assist rate also rose, from 62% to 69% of made baskets, its clearest change; assists feed shooting.</p>
   </div>
 </section>
 
@@ -441,33 +456,38 @@ const FN=['Shooting','Turnovers','Off. rebounds','Free throws'];
     ['Same weights',`p = ${C.chow_close[1].toFixed(2)}`,`In close games, letting 2025–26 have its own factor weights explains nothing extra. Across all games, including blowouts, the weights differ only slightly (p = ${C.chow_all[1].toFixed(2)}): no factor's value moves by more than 0.07 points of margin per point of edge.`],
     ['Predicts across cycles',`${pct(C.cross.ab[0])} · ${pct(C.cross.ba[0])}`,`A model trained only on 2021–24 picks the 2025–26 winners ${pct(C.cross.ab[0])} of the time, and the reverse ${pct(C.cross.ba[0])}. Each is as good as a model built on that cycle itself.`],
     ['Canada changed',`${A.top[0]}–${A.top[1]} → ${B.top[0]}–${B.top[1]}`,`Against top-four teams. Canada's shooting edge in those games went from ${sgn(A.pre.now[0])} to ${sgn(B.pre.now[0])} eFG; its offensive rebounding edge held (${sgn(A.pre.now[2])} → ${sgn(B.pre.now[2])}).`],
-    ['The game shifted',`${A.style.three_share}% → ${B.style.three_share}%`,`Share of made baskets that were threes, across all senior teams. eFG stayed level (${A.style.efg}% → ${B.style.efg}%), so more threes changed how teams score, not what wins.`]];
+    ['The game shifted','33.2% → 38.2%',`Share of shots taken from three, across all senior teams. eFG stayed level (${A.style.efg}% → ${B.style.efg}%), so more threes changed how teams score, not what wins.`]];
   $('cmpTiles').innerHTML=tiles.map(([h,b,p])=>`<div class="tile"><span>${h}</span><b>${b}</b><p>${p}</p></div>`).join('');
 })();
 
 
-/* how the game changed: fixed numbers, from the box score */
-(function shifts(){
-  const V={real:['real','Real shift'],mid:['mid','Borderline'],none:['','No real change'],id:['real','Steady']};
-  const L=[
-   {k:'Threes',u:'% of made baskets',a:25.7,b:30.4,max:40,v:'real',p:'Teams take and make more threes. Holds in Canada\'s tournaments alone too (25.7% → 31.3%).'},
-   {k:'Fouls',u:'per 100 possessions',a:22.0,b:24.1,max:30,v:'mid',p:'Real across all games, not quite in Canada\'s tournaments alone. Free-throw rate barely moved (18.2 → 19.5).'},
-   {k:'Pace',u:'possessions per game',a:75.3,b:74.1,max:85,v:'none',p:'Slightly slower, within normal variation.'},
-   {k:'Shooting',u:'eFG%',a:45.5,b:44.5,max:60,v:'none',p:'More threes, same efficiency. Turnovers (20.2 → 20.6) and offensive rebounding (29.4 → 29.9) didn\'t move either.'}];
-  const C=[
-   {k:'Sharing the ball',u:'% of made baskets assisted',a:62.3,b:69.4,max:80,v:'real',p:'Canada\'s clearest change. The field was already there (69% → 71%); Canada has caught up.'},
-   {k:'Threes',u:'% of made baskets',a:23.3,b:27.9,max:40,v:'mid',p:'Canada followed the trend but still trails the field by about 3 points in both cycles (26% → 31%).'},
-   {k:'Offensive rebounding',u:'ORB%',a:37.6,b:39.2,max:50,v:'id',p:'Canada\'s identity: about 10 points above the field (28–29%) in both cycles.'},
-   {k:'Shooting',u:'eFG%',a:45.1,b:45.0,max:60,v:'none',p:'Unchanged overall. The gain came against top-four teams (−4.1 → +1.9 edge).'}];
-  const card=s=>`<div class="shift"><div class="top"><span>${s.k}</span><em class="verdict ${V[s.v][0]}">${V[s.v][1]}</em></div>
-    <b>${s.a.toFixed(1)} → ${s.b.toFixed(1)}</b><span class="unit">${s.u}</span>
-    <div class="sbars"><div class="sbar">21–24<div class="t"><i style="width:${s.a/s.max*100}%;background:var(--slate)"></i></div></div>
-    <div class="sbar">25–26<div class="t"><i style="width:${s.b/s.max*100}%;background:var(--red)"></i></div></div></div>
-    <p>${s.p}</p></div>`;
-  $('shiftLeague').innerHTML=L.map(card).join('');
-  $('shiftCan').innerHTML=C.map(card).join('');
+/* how the game changed: six measures, world / winners / Canada, fixed numbers */
+(function trend(){
+  const R=v=>v?'<em class="chipv real">Real shift</em>':'<em class="chipv">No real change</em>';
+  const T=[
+   {k:'Shooting',f:'Four factors: shooting',u:'eFG%',better:'Higher is better',
+    w:[45.5,44.5,0],win:[51.0,50.6,0],c:[45.1,45.0,0],
+    v:'gap',vt:'The gap',vp:'Canada 45.0 against winners 50.6. Winners out-shoot losers by 11–12 points. Against top-four teams Canada did improve (edge −4.1 → +1.9).'},
+   {k:'Threes',f:'Shot mix',u:'% of shots from three',better:'Winners now lead it',
+    w:[33.2,38.2,1],win:[32.9,39.5,1],c:[29.6,37.0,1],
+    v:'ok',vt:'Moving with winners',vp:'In 2021–24 winners took slightly fewer threes than losers; in 2025–26, 2.6 points more. Canada is still 2.5 below winners, and its 3-point % fell to 29.8%.'},
+   {k:'Fouls',f:'Four factors: free throws',u:'committed per 100 poss',better:'Lower is better',
+    w:[22.0,24.1,1],win:[21.0,23.3,0],c:[22.8,22.0,0],
+    v:'ok',vt:'At winners\' level',vp:'Winners commit about 2 fewer than losers. The world fouls more now; Canada held steady, at 22.0 against winners 23.3.'},
+   {k:'Off. rebounding',f:'Four factors: rebounding',u:'ORB%',better:'Higher is better',
+    w:[29.4,29.9,0],win:[33.2,34.3,0],c:[37.6,39.2,0],
+    v:'ok',vt:'A strength',vp:'Winners rebound 8–9 points better than losers. Canada is above even the winners (34%), in both cycles.'},
+   {k:'Turnovers',f:'Four factors: turnovers',u:'per 100 poss',better:'Lower is better',
+    w:[20.2,20.6,0],win:[18.9,18.4,0],c:[20.5,20.8,0],
+    v:'gap',vt:'The gap',vp:'Canada 20.8 against winners 18.4: at the field\'s level, not the winners\'. Winners turn it over 2.5–4.3 fewer times per 100.'},
+   {k:'Pace',f:'Tempo',u:'possessions per game',better:'Neither',
+    w:[75.3,74.1,0],win:[75.3,74.1,0],c:[74.4,73.5,0],
+    v:'n',vt:'Neutral',vp:'Both teams share the same possessions, so pace can\'t separate winners from losers.'}];
+  const row=(cls,who,x)=>`<div class="rw ${cls}"><div class="who"><span>${who}</span>${R(x[2])}</div><b>${x[0].toFixed(1)} → ${x[1].toFixed(1)}</b></div>`;
+  $('trend').innerHTML=T.map(t=>`<div class="tm"><div class="hd"><h4>${t.k}</h4><small>${t.f} · ${t.u}</small><span class="better">${t.better}</span></div>
+    ${row('','World',t.w)}${row('','Winners',t.win)}${row('can','Canada',t.c)}
+    <div class="ft"><strong class="${t.v==='gap'?'gap':''}">${t.v==='gap'?'✗ ':t.v==='ok'?'✓ ':''}${t.vt}</strong>${t.vp}</div></div>`).join('');
 })();
-
 
 /* winners: volume x accuracy heat map, fixed numbers */
 (function heat(){
