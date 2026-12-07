@@ -207,6 +207,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @media(max-width:1180px){.trend.d5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){.trend.d5,.trend.d4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.trend.d5,.trend.d4{grid-template-columns:1fr}}
+.trend[hidden]{display:none}
 .trend.d6{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1180px){.trend.d6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.trend.d6{grid-template-columns:1fr}}
@@ -255,25 +256,23 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <h2>How the game changed, and where Canada stands</h2>
-    <p class="sub">The same seven measures for every senior team, for the winners, and for Canada, 2021–24 against 2025–26. Winners against losers says which direction is good for each. A shift counts as real only if its 90% range stays clear of zero.</p>
+    <p class="sub" id="trendSub"></p>
+    <div class="seg" role="group" aria-label="Side of the ball" style="margin-bottom:12px">
+      <button data-side="off" aria-pressed="true">Offence</button>
+      <button data-side="def" aria-pressed="false">Defence</button>
+      <button data-side="net" aria-pressed="false">Net</button>
+    </div>
     <div class="trend" id="trend"></div>
-  </div>
-</section>
-
-
-<section class="band" style="padding-top:0">
-  <div class="wrap">
-    <h2>The other end: defence and net</h2>
-    <p class="sub">The same measures in the same order, from the defensive side: what each team allows. Then the net, offence minus defence, which is what decides games. Canada's defence is covering for its offence on shooting. Turnovers are the gap at both ends.</p>
-    <div class="trend" id="defTrend"></div>
-    <h3 class="h3" style="margin-top:22px">Net: offence minus defence</h3>
-    <div class="trend d6" id="netTrend"></div>
-    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));margin-top:4px">
+    <div class="trend" id="defTrend" hidden></div>
+    <div class="trend d6" id="netTrend" hidden></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));margin-top:12px">
       <div class="tile"><span>Against top-four teams</span><b>−4.1 → +1.9</b><p>Canada's shooting edge on top-four opponents, 2021–24 to 2025–26. Only 1.3 of those 6 points came from shooting better (eFG 42.6 → 43.9). The other 4.7 came from defence: eFG allowed fell from 46.7 to 42.0.</p></div>
       <div class="tile"><span>In Canada's own games</span><b>36% vs 49%</b><p>eFG Canada allowed in its wins and in its losses. The shooting battle is decided at both ends.</p></div>
     </div>
   </div>
 </section>
+
+
 
 <section class="band" style="padding-top:0">
   <div class="wrap grid2">
@@ -555,6 +554,20 @@ const FN=['Shooting','Turnovers','Off. rebounds','Free throws'];
    {k:'Sharing the ball',f:'Assist rate minus allowed',better:'Higher is better',win:[8.1,8.8,0],c:[1.0,3.0,0],
     v:'gap',vt:'Small, well short of winners',vp:'Winners out-assist opponents by about 9 points; Canada by 3.'}];
   $('netTrend').innerHTML=N.map(t=>card(t,[['','Winners',t.win],['can','Canada',t.c]],sg)).join('');
+})();
+
+
+/* offence / defence / net toggle */
+(function side(){
+  const SUB={
+   off:'Seven measures for every senior team, the winners and Canada, 2021–24 against 2025–26. Winners against losers says which direction is good. A shift counts as real only if its 90% range stays clear of zero.',
+   def:'The same measures from the defensive side: what each team allows. Canada\'s defence is at or above the winners\' level everywhere except forcing turnovers.',
+   net:'Offence minus defence, which is what decides games. Canada\'s shooting edge is improving, mostly from defence; rebounding is double the winners\'; turnovers and sharing the ball are the gaps.'};
+  const G={off:'trend',def:'defTrend',net:'netTrend'};
+  const set=k=>{Object.entries(G).forEach(([s,id])=>{$(id).hidden=s!==k});$('trendSub').textContent=SUB[k];
+    $$('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===k))};
+  $$('[data-side]').forEach(b=>b.onclick=()=>set(b.dataset.side));
+  set('off');
 })();
 
 /* winners: volume x accuracy heat map, fixed numbers */
