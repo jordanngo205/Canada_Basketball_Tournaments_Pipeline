@@ -171,6 +171,18 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tt td{padding:9px 8px;border-bottom:1px solid var(--line)}
 .tt tr:last-child td{border-bottom:0}
 .tt b{font:800 22px "Barlow Condensed",sans-serif;color:var(--red)}
+.wwd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
+@media(max-width:900px){.wwd{grid-template-columns:1fr}}
+.wl th{font-size:12.5px;line-height:1.25}
+.wl td:not(:first-child),.wl th:not(:first-child){text-align:right}
+.wl td{font-variant-numeric:tabular-nums}
+.wl tr.hi td{font-weight:700;color:var(--red)}
+.hm{display:grid;grid-template-columns:5.2em repeat(4,minmax(0,1fr));gap:4px;font-size:13px}
+.hm .h{color:var(--soft);font-weight:600;text-align:center;align-self:end;padding-bottom:2px}
+.hm .r{color:var(--soft);font-weight:600;align-self:center}
+.hm .c{border-radius:6px;padding:8px 4px;text-align:center;line-height:1.1}
+.hm .c b{display:block;font:800 22px "Barlow Condensed",sans-serif}
+.hm .c small{font-size:11.5px;opacity:.8}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tile span{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
 .tile b{display:block;font:800 clamp(28px,3.4vw,36px) "Barlow Condensed",sans-serif;line-height:1.05;margin:4px 0 6px}
@@ -281,6 +293,44 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
         <div class="tile"><span>Same edge, two-heavy wins more</span><b>92% vs 81%</b><p>Among teams that out-shot their opponent, those taking more twos than the median won 92% (117 team-games); three-heavy teams won 81% (138). The gap holds up statistically (p = 0.001). Inside shots also draw fouls and lead to offensive rebounds, which eFG doesn't count. A correlation, not proof of cause.</p></div>
         <div class="tile"><span>Canada</span><b>27–1 vs 4–18</b><p>Canada's record when it shot better than the opponent, and when it didn't, across both cycles.</p></div>
       </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>What winners do differently</h2>
+    <p class="sub">Every senior game, winner against loser on the same night. Winners don't take more threes. They make a higher share of the shots they take, inside most of all.</p>
+    <div class="wwd">
+      <div class="panel">
+        <h3 class="h3">Winner vs loser</h3>
+        <p class="sub" style="margin-bottom:10px">Averages per game, and how often the winner came out ahead. Close = decided by 10 or fewer.</p>
+        <table class="tt wl">
+          <thead><tr><th></th><th>Winner</th><th>Loser</th><th>Winner ahead<br>all games</th><th>Winner ahead<br>close games</th></tr></thead>
+          <tbody>
+            <tr><td>3-point attempts</td><td>23.8</td><td>22.2</td><td>55%</td><td>49%</td></tr>
+            <tr><td>Share of shots that are threes</td><td>35.6%</td><td>34.8%</td><td>51%</td><td>44%</td></tr>
+            <tr><td>3-point makes</td><td>8.2</td><td>6.0</td><td>71%</td><td>49%</td></tr>
+            <tr><td>3-point %</td><td>34.5%</td><td>27.0%</td><td>72%</td><td>51%</td></tr>
+            <tr class="hi"><td>2-point %</td><td>50.3%</td><td>38.8%</td><td>83%</td><td>66%</td></tr>
+            <tr><td>Free-throw attempts</td><td>18.2</td><td>14.9</td><td>66%</td><td>54%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">258 games, 75 of them close. 50% would mean no pattern at all. The 2-point % gap is the same 83% in both cycles.</p>
+      </div>
+      <div class="panel">
+        <h3 class="h3">Threes pay only when they go in</h3>
+        <p class="sub" style="margin-bottom:10px">Win rate by how many of a team's shots were threes (rows) and how many of those went in (columns). Team-games in each cell underneath.</p>
+        <div class="hm" id="heat" role="img" aria-label="Win rate by three-point volume and accuracy"></div>
+        <p class="note">Shooting 45% or more of your shots from three won 88% of the time at 40%+ accuracy, and 29% below 25%. Taking more threes raises the stakes; it doesn't raise the win rate.</p>
+      </div>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5em),1fr));margin-top:14px">
+      <div class="tile"><span>Volume isn't it</span><b>51%</b><p>How often the winner took the bigger share of its shots from three: a coin flip. In close games winners took slightly fewer threes (44%).</p></div>
+      <div class="tile"><span>Inside accuracy is</span><b>50% vs 39%</b><p>Two-point %, winner against loser. The clearest single mark of a winner: ahead in 83% of games, and in two of three close ones, where three-point % is a coin flip.</p></div>
+      <div class="tile"><span>Getting to the line</span><b>18.2 vs 14.9</b><p>Free-throw attempts per game. Winners got more in two of three games: the fouls inside shots draw.</p></div>
+      <div class="tile"><span>Canada</span><b>30% → 37%</b><p>Share of Canada's shots that were threes, 2021–24 to 2025–26. 3-point % fell from 32.0% to 29.8%, now below the field (30.7%); 2-point % rose to 44.7%, above it (43.5%). In Canada's wins it shot 47% on twos, in losses 39%.</p></div>
     </div>
   </div>
 </section>
@@ -416,6 +466,18 @@ const FN=['Shooting','Turnovers','Off. rebounds','Free throws'];
     <p>${s.p}</p></div>`;
   $('shiftLeague').innerHTML=L.map(card).join('');
   $('shiftCan').innerHTML=C.map(card).join('');
+})();
+
+
+/* winners: volume x accuracy heat map, fixed numbers */
+(function heat(){
+  const cols=['<25%','25–33%','33–40%','40%+'],rows=['Under 25%','25–35%','35–45%','45%+'];
+  const W=[[.33,.67,.54,.67],[.36,.36,.69,.69],[.23,.49,.70,.79],[.29,.41,.53,.88]];
+  const N=[[36,12,13,18],[66,56,39,29],[53,45,40,28],[21,17,19,24]];
+  const bg=w=>{const t=Math.max(0,Math.min(1,(w-.2)/.7));return `rgba(216,6,33,${(.08+t*.82).toFixed(2)})`};
+  let out=`<div class="h" style="text-align:left">Threes / 3P%</div>`+cols.map(c=>`<div class="h">${c}</div>`).join('');
+  rows.forEach((r,i)=>{out+=`<div class="r">${r}</div>`+W[i].map((w,j)=>`<div class="c" style="background:${bg(w)};color:${w>.6?'#fff':'var(--ink)'}"><b>${Math.round(w*100)}%</b><small>${N[i][j]}</small></div>`).join('')});
+  $('heat').innerHTML=out;
 })();
 
 /* factor shares */
