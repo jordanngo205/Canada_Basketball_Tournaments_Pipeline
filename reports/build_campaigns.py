@@ -56,13 +56,15 @@ team as (
         round(100.0 * sum(pts) / nullif(sum(possessions), 0), 1)        as ortg,
         round(100.0 * sum(opp_pts) / nullif(sum(opp_possessions), 0), 1) as drtg,
         round(100.0 * (sum(fgm) + 0.5 * sum(fg3m)) / nullif(sum(fga), 0), 1) as efg,
-        round(100.0 * sum(tov) / nullif(sum(possessions), 0), 1)        as tov,
+        -- Oliver's TOV%%, per play, the same definition as mart_four_factors
+        -- and the coaching staff's sheet. Per possession reads 3-4 points high.
+        round(100.0 * sum(tov) / nullif(sum(fga) + 0.44 * sum(fta) + sum(tov), 0), 1) as tov,
         round(100.0 * sum(oreb) / nullif(sum(oreb) + sum(opp_dreb), 0), 1) as oreb,
         round(100.0 * sum(fta) / nullif(sum(fga), 0), 1)                as ftr,
         -- The same four factors from the other side of the ball: what the
         -- team let its opponents do. DREB%% is the defensive twin of OREB%%.
         round(100.0 * (sum(opp_fgm) + 0.5 * sum(opp_fg3m)) / nullif(sum(opp_fga), 0), 1) as opp_efg,
-        round(100.0 * sum(opp_tov) / nullif(sum(opp_possessions), 0), 1) as opp_tov,
+        round(100.0 * sum(opp_tov) / nullif(sum(opp_fga) + 0.44 * sum(opp_fta) + sum(opp_tov), 0), 1) as opp_tov,
         round(100.0 * sum(dreb) / nullif(sum(dreb) + sum(opp_oreb), 0), 1) as dreb,
         round(100.0 * sum(opp_fta) / nullif(sum(opp_fga), 0), 1)        as opp_ftr,
         -- Extra shots a team earns per game: its offensive rebounds and the
