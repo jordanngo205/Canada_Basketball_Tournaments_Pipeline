@@ -202,6 +202,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tm .ft strong.gap{color:var(--red)}
 .chipv{font:700 11px Inter,sans-serif;border-radius:999px;padding:2px 7px;white-space:nowrap;text-transform:none;letter-spacing:0;background:var(--line);color:var(--soft)}
 .chipv.real{background:var(--red);color:#fff}
+.trend.d5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.trend.d4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1180px){.trend.d5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.trend.d5,.trend.d4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.trend.d5,.trend.d4{grid-template-columns:1fr}}
+.trend.d4 .tm{grid-row:span 4}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tile span{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
 .tile b{display:block;font:800 clamp(28px,3.4vw,36px) "Barlow Condensed",sans-serif;line-height:1.05;margin:4px 0 6px}
@@ -248,6 +254,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
     <h2>How the game changed, and where Canada stands</h2>
     <p class="sub">The same seven measures for every senior team, for the winners, and for Canada, 2021–24 against 2025–26. Winners against losers says which direction is good for each. A shift counts as real only if its 90% range stays clear of zero.</p>
     <div class="trend" id="trend"></div>
+  </div>
+</section>
+
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>The other end: defence and net</h2>
+    <p class="sub">The same factors from the defensive side: what each team allows. Then the net, offence minus defence, which is what decides games. Canada's defence is covering for its offence on shooting. Turnovers are the gap at both ends.</p>
+    <div class="trend d5" id="defTrend"></div>
+    <h3 class="h3" style="margin-top:22px">Net: offence minus defence</h3>
+    <div class="trend d4" id="netTrend"></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));margin-top:4px">
+      <div class="tile"><span>Against top-four teams</span><b>−4.1 → +1.9</b><p>Canada's shooting edge on top-four opponents, 2021–24 to 2025–26. Only 1.3 of those 6 points came from shooting better (eFG 42.6 → 43.9). The other 4.7 came from defence: eFG allowed fell from 46.7 to 42.0.</p></div>
+      <div class="tile"><span>In Canada's own games</span><b>36% vs 49%</b><p>eFG Canada allowed in its wins and in its losses. The shooting battle is decided at both ends.</p></div>
+    </div>
   </div>
 </section>
 
@@ -491,6 +512,38 @@ const FN=['Shooting','Turnovers','Off. rebounds','Free throws'];
   $('trend').innerHTML=T.map(t=>`<div class="tm"><div class="hd"><h4>${t.k}</h4><small>${t.f} · ${t.u}</small><span class="better">${t.better}</span></div>
     ${row('','World',t.w)}${row('','Winners',t.win)}${row('can','Canada',t.c)}
     <div class="ft"><strong class="${t.v==='gap'?'gap':''}">${t.v==='gap'?'✗ ':t.v==='ok'?'✓ ':''}${t.vt}</strong>${t.vp}</div></div>`).join('');
+})();
+
+
+/* defence and net: same card layout, fixed numbers */
+(function defnet(){
+  const R=v=>v===1?'<em class="chipv real">Real shift</em>':v===2?'<em class="chipv">Borderline</em>':'<em class="chipv">No change</em>';
+  const sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
+  const card=(t,rows,fmt)=>`<div class="tm"><div class="hd"><h4>${t.k}</h4><small>${t.f}</small><span class="better">${t.better}</span></div>
+    ${rows.map(([cls,who,x])=>`<div class="rw ${cls}"><div class="who"><span>${who}</span>${R(x[2])}</div><b>${fmt(x[0])} → ${fmt(x[1])}</b></div>`).join('')}
+    <div class="ft"><strong class="${t.v==='gap'?'gap':''}">${t.v==='gap'?'✗ ':t.v==='ok'?'✓ ':''}${t.vt}</strong>${t.vp}</div></div>`;
+  const D=[
+   {k:'Shooting allowed',f:'Opponent eFG%',better:'Lower is better',w:[45.5,44.5,0],win:[40.1,38.4,0],c:[42.5,38.6,2],
+    v:'ok',vt:'At winners\' level',vp:'Canada allows 38.6 against winners 38.4. This is what carries Canada\'s shooting battle.'},
+   {k:'Threes allowed',f:'% of opponent shots from three',better:'Neither, mostly',w:[33.2,38.2,1],win:[33.4,36.9,1],c:[30.2,35.8,1],
+    v:'n',vt:'Following the world',vp:'Everyone faces more threes now. Canada still allows fewer than winners do.'},
+   {k:'Opp. off. rebounding',f:'Opponent ORB%',better:'Lower is better',w:[29.4,29.9,0],win:[25.5,25.6,0],c:[24.8,22.1,0],
+    v:'ok',vt:'A strength',vp:'Canada lets opponents rebound 22% of their misses, against 26% for winners. Strong at both ends of the glass.'},
+   {k:'Turnovers forced',f:'Opponent turnovers per 100 poss',better:'Higher is better',w:[20.2,20.6,0],win:[21.4,22.7,0],c:[21.7,20.6,0],
+    v:'gap',vt:'The gap',vp:'Winners force 22.7, Canada 20.6. With Canada committing 20.8, the turnover battle is even, where winners are +4.3.'},
+   {k:'Free throws allowed',f:'Opponent FTM per FGA',better:'Lower is better',w:[18.2,19.5,0],win:[16.3,17.8,0],c:[17.5,16.6,0],
+    v:'ok',vt:'At winners\' level',vp:'Canada gives up 16.6, winners 17.8.'}];
+  $('defTrend').innerHTML=D.map(t=>card(t,[['','World',t.w],['','Winners',t.win],['can','Canada',t.c]],x=>x.toFixed(1))).join('');
+  const N=[
+   {k:'Shooting',f:'eFG edge',better:'Higher is better',win:[10.9,12.3,0],c:[2.7,6.3,0],
+    v:'ok',vt:'Improving, half the winners\' edge',vp:'Most of the gain came from defence, not from Canada\'s own shooting.'},
+   {k:'Turnovers',f:'Forced minus committed',better:'Higher is better',win:[2.5,4.3,0],c:[1.2,-0.1,0],
+    v:'gap',vt:'The gap',vp:'Winners come out 4.3 ahead per 100 possessions. Canada breaks even: average at both ends.'},
+   {k:'Off. rebounding',f:'ORB% minus opponent ORB%',better:'Higher is better',win:[7.7,8.7,0],c:[12.8,17.2,0],
+    v:'ok',vt:'Double the winners',vp:'Canada\'s biggest edge, built at both ends.'},
+   {k:'Free throws',f:'FTM per FGA, minus opponent\'s',better:'Higher is better',win:[3.7,3.5,0],c:[3.2,2.8,0],
+    v:'ok',vt:'At winners\' level',vp:'Small, and level with the winners.'}];
+  $('netTrend').innerHTML=N.map(t=>card(t,[['','Winners',t.win],['can','Canada',t.c]],sg)).join('');
 })();
 
 /* winners: volume x accuracy heat map, fixed numbers */
