@@ -151,6 +151,47 @@
     font-weight: 700;
     color: var(--accent);
   }
+  /* Fills the empty slots in a year with fewer than four tournaments: how
+     Canada did that season, one line per event. */
+  .season {
+    grid-column: span var(--span, 1);
+    display: flex; flex-direction: column;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--border2);
+    background: rgba(255,255,255,.55);
+  }
+  @media (max-width: 1000px) {
+    .season { grid-column: 1 / -1; }
+    .season.fits-half { grid-column: auto / span 1; }
+  }
+  @media (max-width: 560px) { .season, .season.fits-half { grid-column: 1 / -1; } }
+  .season-kicker {
+    margin: 0 0 2px;
+    font-size: 11px; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .season-title { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+  .season-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .season-list li {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+    font-size: 13px; color: var(--text);
+  }
+  .season-list .pl {
+    font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: #eef0f4; color: #3f4a5a; font-variant-numeric: tabular-nums;
+  }
+  .season-list .pl.p1 { background: #fbf1d3; color: #8a6a0a; }
+  .season-list .pl.p2 { background: #eceff2; color: #56606b; }
+  .season-list .pl.p3 { background: #f7e6d8; color: #8a4a1c; }
+  .season-list .rec { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+  .season-total {
+    margin-top: auto; padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+  }
+  .season-total span { color: var(--muted); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -164,8 +205,20 @@
   </div>
   <main>
     <section class="year">
-      <h2 class="year-label">COMPARE ACROSS QUALIFYING TOURNAMENTS</h2>
+      <h2 class="year-label">ANALYSIS &amp; COMPARISONS</h2>
       <div class="grid">
+
+      <a class="card" href="./what-wins/">
+        <div class="banner">
+          <div class="banner-fallback">📈</div>
+          <span class="badge">Analysis</span>
+        </div>
+        <div class="body">
+          <p class="full-name">What wins senior games</p>
+          <div class="meta">107 senior FIBA games &nbsp;·&nbsp; 2025–26</div>
+          <div class="cta">See what decides the result &rarr;</div>
+        </div>
+      </a>
 
       <a class="card" href="./wc-qualifying-2026/">
         <div class="banner">
@@ -272,6 +325,12 @@
           <div class="cta">View dashboard &rarr;</div>
         </div>
       </a>
+        <div class="season fits-half" style="--span:1">
+          <p class="season-kicker">2025 season</p>
+          <p class="season-title">Canada at a glance</p>
+          <ul class="season-list"><li><span>U16 AmeriCup</span><span class="pl p2">2nd</span><span class="rec">5–1</span></li><li><span>AmeriCup</span><span class="pl p3">3rd</span><span class="rec">5–2</span></li><li><span>U19 World Cup</span><span class="pl p4">4th</span><span class="rec">5–2</span></li></ul>
+          <div class="season-total">Record 15–5 <span>· 2 podiums</span></div>
+        </div>
       </div>
     </section>
   </main>
